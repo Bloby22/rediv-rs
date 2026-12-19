@@ -16,6 +16,15 @@ so it can be spotted at a glance.
   and CLI tables, runtime overview, project-status map and troubleshooting;
   a detailed contributing guide; and fuller security and code-of-conduct
   policies.
+- Further expanded root documentation with an `.rsx` syntax guide, builder
+  API walkthrough, state/hooks/forms/routing notes, project configuration
+  and generated-output tables, accessibility, application security,
+  performance expectations, roadmap and non-goals, stability policy and a
+  FAQ in the README; area checklists, design-proposal guidance and
+  copy-paste templates in CONTRIBUTING; a threat model, report template,
+  disclosure process and hardening guidance in SECURITY; and practical
+  examples, maintainer responsibilities and appeals in the code of
+  conduct.
 - Subfolder organisation where folders had grown crowded: the runtime is
   split into `render/` and `core/` (alongside `state/`, `hooks/`, `events/`,
   `forms/` and `router/`), the compiler gained a `frontend/` folder, and
@@ -29,6 +38,12 @@ so it can be spotted at a glance.
 
 ### Changed
 
+- Root documentation now describes the implementation as it is: the
+  general `.rsx` compiler (lexer, parser, analysis, code generation) and
+  CLI transpilation are not finished, the counter example uses an
+  example-local transpiler, the mounted runtime rebuilds its root instead
+  of patching, and the integration-test and benchmark files are empty
+  entry points. Earlier wording overstated each of these.
 - Repository URL in `Cargo.toml` now points at
   `https://github.com/Bloby22/rediv-rs`.
 - The counter example and editor READMEs document build, serve and
@@ -51,18 +66,22 @@ so it can be spotted at a glance.
 ### Added
 
 - Initial development release.
-- `.rsx` compiler: lexer, parser, analysis (components, props, HTML rules,
-  accessibility) and code generation to the runtime builder API.
-- Browser runtime for WebAssembly: elements, rendering with diffing and
-  patching, state hook, signals, store, effects, events, forms and router.
-- `rediv` command-line tool skeleton with `init`, `dev`, `build`, `check`,
-  `fmt`, `clean`, `doctor` and `tauri` commands.
+- `.rsx` compiler foundations: AST, spans, diagnostics, source-map types
+  and HTML-rule tables. The lexer, parser, most analysis passes and code
+  generation are not implemented yet.
+- Browser runtime for WebAssembly: element builder, full-root rendering,
+  state hook, signals, store, effects, events, form binding helpers and
+  router foundations. Diff/patch rendering and hydration are incomplete.
+- `rediv` command-line tool with `init`, `dev`, `build`, `check`, `fmt`,
+  `clean`, `doctor` and `tauri` commands; RSX transpilation and live
+  reload are not wired up yet.
 - Tauri integration and native desktop modules.
 - Counter example under `examples/counter` demonstrating state and events.
 - VS Code extension sources under `editors/vscode` with syntax highlighting,
   snippets and completions for `.rsx` files.
-- Integration tests for the lexer, parser, code generation, analysis,
-  source maps, CLI build and WASM target, plus parser and diff benchmarks.
+- Reserved integration-test and benchmark entry points under `tests/` and
+  `benches/`; they do not contain cases yet. Unit tests cover CLI argument
+  parsing and `rediv.toml` config loading.
 
 ## Adding an entry
 
@@ -81,6 +100,36 @@ Write entries for users of the project, not as a copy of the commit log:
 say what changed for them and, for breaking changes, what they need to do
 differently. Purely internal refactors with no visible effect do not need
 an entry.
+
+## Versioning and migration notes
+
+- While the version is below 1.0.0, a minor release (`0.2.0`, `0.3.0`, …)
+  may contain breaking changes to the `.rsx` syntax, the runtime API, CLI
+  commands and generated code. Patch releases (`0.1.1`, …) are for fixes
+  that do not intentionally break those surfaces.
+- Every breaking change gets a **Changed** or **Removed** entry that says
+  what a user must do differently, with before/after examples when syntax
+  or an API signature moves. If you find a breaking change without such an
+  entry, that is a documentation bug — please report it.
+- Security fixes are listed under **Security** with the affected versions
+  and the version to upgrade to, following [SECURITY.md](SECURITY.md).
+- Deprecations are announced under **Deprecated** at least one minor
+  release before removal whenever practical, with the replacement named.
+
+## Release checklist
+
+For the maintainer cutting a release:
+
+1. Move the **[Unreleased]** entries under a new version heading with the
+   release date, and update the comparison links at the bottom of this
+   file.
+2. Bump `version` in `Cargo.toml` and make sure the README status section
+   and feature tables still match the code being released.
+3. Run the full check suite from [CONTRIBUTING.md](CONTRIBUTING.md),
+   including the WASM target check and the counter example in a browser.
+4. Tag the release, publish the GitHub release with these notes, and state
+   plainly what is still incomplete — especially compiler, patching and
+   test coverage — so the release page does not overclaim.
 
 [Unreleased]: https://github.com/Bloby22/rediv-rs/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/Bloby22/rediv-rs/releases/tag/v0.1.0
