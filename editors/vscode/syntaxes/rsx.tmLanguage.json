@@ -11,6 +11,12 @@
       "include": "#component"
     },
     {
+      "include": "#keywords"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
       "include": "#tags"
     },
     {
@@ -75,7 +81,16 @@
               "name": "punctuation.definition.tag.rsx"
             },
             "2": {
-              "name": "entity.name.tag.rsx"
+              "patterns": [
+                {
+                  "name": "entity.name.type.component.rsx",
+                  "match": "^[A-Z].*"
+                },
+                {
+                  "name": "entity.name.tag.rsx",
+                  "match": ".*"
+                }
+              ]
             }
           },
           "end": "(/?>)",
@@ -132,6 +147,38 @@
               "include": "source.rust"
             }
           ]
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.rsx",
+          "match": "\\b(if|else|match|for|while|loop|return|move|async|await)\\b"
+        },
+        {
+          "name": "storage.type.rsx",
+          "match": "\\b(pub|fn|let|mut|struct|enum|impl|trait|use|const|static|ref)\\b"
+        },
+        {
+          "name": "support.type.rsx",
+          "match": "\\b(Element|State|Signal|Store|Memo|Props|Children|Component)\\b"
+        },
+        {
+          "name": "support.function.rsx",
+          "match": "\\b(use_state|use_effect|use_ref|use_future|use_context|provide_context|el|text|fragment|keyed|mount|mount_component|node_ref|style_node)\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.rsx",
+          "match": "\\b[0-9][0-9_]*(\\.[0-9]+)?([eE][+-]?[0-9]+)?(u8|u16|u32|u64|usize|i8|i16|i32|i64|isize|f32|f64)?\\b"
+        },
+        {
+          "name": "constant.language.rsx",
+          "match": "\\b(true|false|None|Some|Ok|Err)\\b"
         }
       ]
     }
