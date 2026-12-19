@@ -1,26 +1,16 @@
 //! Browser-facing runtime for rendering and updating user interfaces.
 
-pub mod component;
-pub mod context;
-pub mod css;
-pub mod diff;
-pub mod dom;
+pub mod core;
 pub mod events;
 pub mod forms;
 pub mod hooks;
-pub mod http;
-pub mod hydrate;
-pub mod log;
-pub mod mount;
-pub mod node;
-pub mod panic;
-pub mod patch;
+pub mod render;
 pub mod router;
-pub mod scheduler;
 pub mod state;
-pub mod storage;
-pub mod timers;
-pub mod vdom;
+
+// Preserve flat module paths (crate::runtime::node etc.) after grouping.
+pub use core::{context, http, log, panic, scheduler, storage, timers};
+pub use render::{component, css, diff, dom, hydrate, mount, node, patch, vdom};
 
 pub use component::{Component, Props};
 pub use context::{provide_context, use_context};
