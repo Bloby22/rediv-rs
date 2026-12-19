@@ -146,6 +146,169 @@ misunderstanding, open an issue anyway and say so. At this stage of the
 project, "this confused me" is valuable feedback, and it often turns into a
 documentation fix or a better error message.
 
+## Choosing a first contribution
+
+Good starting points, in roughly increasing order of context needed:
+
+1. **Documentation corrections.** If a claim in the README does not match
+   the code, fixing the claim (or the code, with tests) is a real
+   contribution. Quote the file and line that disagree.
+2. **A failing test for a bug you can reproduce.** Even without a fix, a
+   minimal failing test in `tests/` or beside the module turns a vague
+   report into work someone can pick up. Note that several files in
+   `tests/` and `benches/` are currently empty entry points — filling one
+   with real cases is welcome; adding more empty files is not.
+3. **CLI argument and config handling** (`src/cli/args.rs`,
+   `src/cli/config.rs`): small, native, and already covered by unit tests
+   you can imitate.
+4. **Runtime builder behaviour** (`src/runtime/render/node.rs`): attribute,
+   class, style and event handling, verified through the counter example.
+5. **Compiler pieces** (`src/compiler/`): the AST, spans, diagnostics and
+   HTML-rule tables exist; the lexer, parser, analysis and code generator
+   are the large open areas. Discuss the design in an issue before writing
+   a whole stage, so the pieces fit together.
+
+If you are unsure where a change belongs, open an issue describing the
+behaviour you want and ask. A short design conversation is cheaper than a
+large pull request in the wrong layer.
+
+## Area checklists
+
+### Compiler changes
+
+- Show the input `.rsx`, the generated Rust you expect, and the diagnostic
+  (message, span, help text) for invalid input.
+- Keep Rust code opaque: the compiler copies expressions through, it does
+  not type-check them. Errors that belong to `rustc` should stay `rustc`
+  errors with a useful span.
+- Cover void elements, boolean attributes, fragments, component calls and
+  control flow when your change touches element parsing.
+- Never generate `inner_html` from template text or attribute values;
+  escaping behaviour needs a test whenever code generation changes.
+
+### Runtime changes
+
+- State what happens on re-render: listeners, node refs, focus, selection
+  and uncontrolled input values. The current mounter rebuilds the root, so
+  say explicitly if your change preserves or changes that behaviour.
+- Hooks must stay positional and panic clearly on a type change at a slot.
+- Verify in the counter example in a real browser, not only with
+  `cargo check`: mounting, clicking, and unmounting are runtime behaviour.
+- Keep the WASM boundary honest — no new JavaScript dependency without a
+  design discussion, and no `unsafe` without a comment explaining the
+  invariant it relies on.
+
+### CLI changes
+
+- Unknown commands, unknown `tauri` actions and malformed `rediv.toml`
+  lines must keep failing with a clear error instead of guessing.
+- Commands must not write outside the project root (`dist/`, `.rediv/`)
+  or overwrite user files silently; `init` refusing to overwrite is the
+  model to follow.
+- Forwarding commands (`fmt`, `tauri`, Cargo, `wasm-bindgen`) must surface
+  the child process failure, not swallow it.
+- Update the README command table and the generated-output table in the
+  same pull request when behaviour changes.
+
+### Editor extension changes
+
+- Test highlighting and snippets against `examples/counter/src/main.rsx`
+  plus a file using fragments, component tags and control flow.
+- Keep the extension dependency-light and document any new setting in
+  `editors/vscode/README.md`.
+
+### Documentation changes
+
+- Every behavioural claim should be traceable to code, a test, or a
+  command you ran. When the implementation is incomplete, say so in the
+  same sentence as the feature, not three sections later.
+- Keep internal links pointing at files that exist, and check heading
+  anchors after renaming a section.
+- Prefer one accurate paragraph over a long speculative one. Planned work
+  belongs in an issue or the roadmap, clearly labelled as planned.
+
+## Design proposals
+
+For syntax, API or architecture changes, open an issue with:
+
+1. **Problem** — what cannot be expressed or what goes wrong today, with a
+   minimal example.
+2. **Proposal** — the `.rsx` or Rust you want to write, and the generated
+   code or runtime behaviour you expect.
+3. **Alternatives** — what you considered and why it is worse.
+4. **Compatibility** — what breaks for existing code, and how a user would
+   migrate. Pre-1.0.0 breaking changes are allowed, but they must be
+   deliberate and recorded in the changelog.
+5. **Scope** — the smallest version that is useful, and what is explicitly
+   left for later.
+
+A maintainer response of "not now" or "not in this project" is a complete
+answer; it keeps the surface small enough to finish. You are always free
+to fork and experiment.
+
+## Pull request description template
+
+Copy this into your pull request and fill it in:
+
+```markdown
+## What changed
+
+## Why
+
+## Example (`.rsx` / Rust before and after, if applicable)
+
+## Tests
+- [ ] cargo fmt --check
+- [ ] cargo clippy --no-default-features --features cli -- -D warnings
+- [ ] cargo test --no-default-features --features cli
+- [ ] cargo check --target wasm32-unknown-unknown
+- [ ] Counter example checked in a browser (if runtime/UI changed)
+
+## Documentation and changelog updated
+- [ ] README / guides
+- [ ] CHANGELOG.md under [Unreleased]
+- [ ] Not needed because:
+```
+
+## Bug report template
+
+```markdown
+## Expected behaviour
+
+## Actual behaviour (full error output)
+
+## Minimal reproduction (`.rsx` / Rust)
+
+## Environment
+- rustc --version:
+- Feature flags:
+- Target: native / wasm32-unknown-unknown
+- Command run and `rediv doctor` output (for CLI problems):
+```
+
+## Review expectations
+
+- Reviews check correctness first, then test coverage, then whether the
+  change fits the project's direction and current stage.
+- Expect questions about re-render behaviour, escaping, target gating and
+  documentation accuracy; they are the recurring failure modes of this
+  codebase, not a judgement on the contributor.
+- Address feedback with follow-up commits so the discussion stays
+  readable. Force-pushing your own branch to tidy history is fine before
+  review starts; after that, prefer additive commits unless asked.
+- If a review stalls, a polite ping on the pull request after a reasonable
+  wait is welcome. Maintainers are volunteers and early-stage triage is
+  uneven.
+
+## Changelog and breaking changes
+
+Add a user-facing entry under **[Unreleased]** in
+[CHANGELOG.md](CHANGELOG.md) for anything a user can observe: new syntax,
+commands, flags, behaviour changes, removals and fixes. Write what changed
+for the user and, for breaking changes, what they must do differently.
+Internal refactors with no visible effect do not need an entry, but a
+refactor that moves public module paths does.
+
 ## License
 
 By contributing, you agree that your contributions are dual licensed under
