@@ -1,0 +1,47 @@
+{
+  "name": "rediv-rsx",
+  "displayName": "Rediv RSX",
+  "description": "Syntax highlighting, snippets, and IntelliSense for Rediv .rsx files.",
+  "version": "0.1.0",
+  "publisher": "rediv",
+  "license": "MIT OR Apache-2.0",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:rsx"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "rsx",
+        "aliases": [
+          "RSX",
+          "Rediv RSX"
+        ],
+        "extensions": [
+          ".rsx"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "rsx",
+        "scopeName": "source.rsx",
+        "path": "./syntaxes/rsx.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "rsx",
+        "path": "./snippets/rsx.json"
+      }
+    ]
+  }
+}
