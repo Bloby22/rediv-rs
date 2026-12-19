@@ -18,6 +18,10 @@
     [
       "[",
       "]"
+    ],
+    [
+      "<",
+      ">"
     ]
   ],
   "autoClosingPairs": [
@@ -47,6 +51,14 @@
         "string",
         "comment"
       ]
+    },
+    {
+      "open": "<",
+      "close": ">",
+      "notIn": [
+        "string",
+        "comment"
+      ]
     }
   ],
   "surroundingPairs": [
@@ -71,5 +83,25 @@
       "'"
     ]
   ],
-  "wordPattern": "[\\w:-]+"
+  "wordPattern": "[\\w:-]+",
+  "indentationRules": {
+    "increaseIndentPattern": "^.*(\\{[^}]*|\\([^)]*|\\[[^\\]]*|<[A-Za-z][^>/]*>)$",
+    "decreaseIndentPattern": "^\\s*(\\}|\\]|\\]|</[A-Za-z])"
+  },
+  "folding": {
+    "markers": {
+      "start": "^\\s*//\\s*#region\\b",
+      "end": "^\\s*//\\s*#endregion\\b"
+    }
+  },
+  "onEnterRules": [
+    {
+      "beforeText": "<([A-Za-z][\\w:-]*)[^>/]*>$",
+      "afterText": "^</",
+      "action": {
+        "indent": "indentOutdent",
+        "appendText": ""
+      }
+    }
+  ]
 }
