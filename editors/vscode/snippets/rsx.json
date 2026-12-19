@@ -38,5 +38,104 @@
       "class_if(${1:condition}, \"${2:class-name}\")"
     ],
     "description": "Add a class conditionally"
+  },
+  "Effect hook": {
+    "prefix": "use_effect",
+    "body": [
+      "use_effect(|| {",
+      "    ${0}",
+      "});"
+    ],
+    "description": "Run a side effect after render"
+  },
+  "Ref hook": {
+    "prefix": "use_ref",
+    "body": [
+      "let ${1:node} = use_ref(${2:value});"
+    ],
+    "description": "Create a mutable reference"
+  },
+  "Future hook": {
+    "prefix": "use_future",
+    "body": [
+      "let ${1:data} = use_future(|| async { ${0} });"
+    ],
+    "description": "Load asynchronous data"
+  },
+  "Context provider": {
+    "prefix": "provide_context",
+    "body": [
+      "provide_context(${1:value});"
+    ],
+    "description": "Provide a context value to children"
+  },
+  "Context consumer": {
+    "prefix": "use_context",
+    "body": [
+      "let ${1:value} = use_context::<${2:Type}>();"
+    ],
+    "description": "Read a context value"
+  },
+  "Conditional render": {
+    "prefix": "if",
+    "body": [
+      "{if ${1:condition} {",
+      "    ${2:<p>Yes</p>}",
+      "} else {",
+      "    ${0:<p>No</p>}",
+      "}}"
+    ],
+    "description": "Render conditionally"
+  },
+  "List render": {
+    "prefix": "map",
+    "body": [
+      "<ul>",
+      "    {${1:items}.iter().map(|${2:item}| <li key={${2:item}.id}>{${2:item}.label.clone()}</li>).collect::<Vec<_>>()}",
+      "</ul>"
+    ],
+    "description": "Render a keyed list"
+  },
+  "Fragment": {
+    "prefix": "fragment",
+    "body": [
+      "<>",
+      "    ${0}",
+      "</>"
+    ],
+    "description": "Create an RSX fragment"
+  },
+  "Form with bound input": {
+    "prefix": "form",
+    "body": [
+      "<form onsubmit={move |event| ${3}}>",
+      "    <label for=\"${1:name}\">${2:Name}</label>",
+      "    <input id=\"${1:name}\" bind:value={${1:name}} />",
+      "    <button type=\"submit\">Save</button>",
+      "</form>"
+    ],
+    "description": "Form with a two-way bound input"
+  },
+  "Props component": {
+    "prefix": "props",
+    "body": [
+      "#[component]",
+      "pub fn ${1:ComponentName}(${2:label}: String) -> Element {",
+      "    <p>{${2:label}}</p>",
+      "}"
+    ],
+    "description": "Create a component with props"
+  },
+  "Counter state": {
+    "prefix": "counter",
+    "body": [
+      "let count = use_state(|| 0_u32);",
+      "let increment = count.clone();",
+      "",
+      "<button type=\"button\" onclick={move |_| increment.update(|value| *value += 1)}>",
+      "    {count.get()}",
+      "</button>"
+    ],
+    "description": "Stateful counter button"
   }
 }
