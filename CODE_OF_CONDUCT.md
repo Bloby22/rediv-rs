@@ -69,6 +69,50 @@ code. Depending on severity and repetition, consequences escalate:
 
 Maintainers who break this code are subject to the same consequences.
 
+## What this looks like in practice
+
+- **In code review:** "This re-renders the whole root, which loses input
+  focus — can we patch instead?" is welcome. "This is stupid" is not.
+  Point at the line, explain the consequence, and suggest a direction.
+- **In issues:** a minimal reproduction and a clear expected/actual split
+  help more than volume or repetition. Bumping an issue repeatedly does
+  not move it up the queue.
+- **With newcomers:** assume the documentation failed before the person
+  did. Link the relevant section, answer the question that was asked, and
+  remember that many contributors write in a second language.
+- **In disagreement:** argue about trade-offs, evidence and scope. If a
+  maintainer decides against a proposal, that decision stands for this
+  project; continuing to relitigate it in every thread is not persistence,
+  it is derailment.
+- **With automated tools:** you are responsible for what you submit,
+  however it was produced. Do not flood the project with unreviewed,
+  low-effort reports or pull requests; one understood contribution beats
+  ten pasted ones.
+
+## Maintainer responsibilities
+
+Maintainers model the same behaviour they enforce: explain decisions,
+admit mistakes, correct the record when documentation or a release note
+was wrong, and apply the rules to themselves and their friends first.
+Maintainers may close issues and pull requests that are out of scope,
+duplicated, or not actionable, and should say why in a sentence rather
+than closing silently.
+
+## Conflict resolution and appeals
+
+Most friction is a misunderstanding and is best resolved directly and
+politely between the people involved. If that fails, or the behaviour
+crosses into the unacceptable list above, report it privately as described
+below. Someone subject to an enforcement action may appeal privately to
+the repository owner with new information; appeals are reviewed on their
+merits, and the outcome is communicated to the people directly involved,
+not debated in public threads.
+
+Enforcement considers context: severity, repetition, whether the person
+understood the rule, and whether they corrected course when asked. A
+single careless comment that is withdrawn with an apology is different
+from a pattern, and the response should reflect that difference.
+
 ## Reporting
 
 If you experience or witness unacceptable behaviour, report it privately to
