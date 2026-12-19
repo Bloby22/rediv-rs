@@ -1,0 +1,11 @@
+default: true
+
+# Long lines are fine in the guides and tables in this repository.
+MD013: false
+
+# Inline HTML is used for badges and centred headings in the README.
+MD033: false
+
+# Repeated heading names are allowed in different sections.
+MD024:
+  siblings_only: true
