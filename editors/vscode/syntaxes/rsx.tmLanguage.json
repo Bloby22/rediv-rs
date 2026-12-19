@@ -1,0 +1,139 @@
+{
+  "scopeName": "source.rsx",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#component"
+    },
+    {
+      "include": "#tags"
+    },
+    {
+      "include": "#expressions"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.rsx",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.rsx",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.rsx",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.rsx",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.rsx",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.rsx",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "component": {
+      "patterns": [
+        {
+          "name": "keyword.attribute.component.rsx",
+          "match": "#\\[component\\]"
+        }
+      ]
+    },
+    "tags": {
+      "patterns": [
+        {
+          "name": "meta.tag.rsx",
+          "begin": "(</?)([A-Za-z][A-Za-z0-9:_-]*)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.rsx"
+            },
+            "2": {
+              "name": "entity.name.tag.rsx"
+            }
+          },
+          "end": "(/?>)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.rsx"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#expressions"
+            }
+          ]
+        }
+      ]
+    },
+    "attributes": {
+      "patterns": [
+        {
+          "name": "entity.other.attribute-name.event.rsx",
+          "match": "\\b(on[a-z]+|bind:[A-Za-z_][\\w-]*)\\b"
+        },
+        {
+          "name": "entity.other.attribute-name.rsx",
+          "match": "\\b[A-Za-z_:][A-Za-z0-9:_.-]*(?=\\s*=)"
+        },
+        {
+          "name": "keyword.operator.assignment.rsx",
+          "match": "="
+        }
+      ]
+    },
+    "expressions": {
+      "patterns": [
+        {
+          "name": "meta.embedded.block.rust.rsx",
+          "begin": "\\{",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.begin.rsx"
+            }
+          },
+          "end": "\\}",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.embedded.end.rsx"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.rust"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
