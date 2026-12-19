@@ -1,8 +1,8 @@
 {
   "name": "rediv-rsx",
   "displayName": "Rediv RSX",
-  "description": "Syntax highlighting, snippets, and IntelliSense for Rediv .rsx files.",
-  "version": "0.1.0",
+  "description": "Syntax highlighting, snippets, completions, and hovers for Rediv .rsx files \u2014 Rust components with JSX-like templates.",
+  "version": "0.2.0",
   "publisher": "rediv",
   "license": "MIT OR Apache-2.0",
   "icon": "icon.png",
@@ -19,14 +19,18 @@
     "rediv",
     "rust",
     "jsx",
-    "wasm"
+    "wasm",
+    "tauri",
+    "web-framework",
+    "ui"
   ],
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
     "Programming Languages",
-    "Snippets"
+    "Snippets",
+    "Other"
   ],
   "main": "./extension.js",
   "activationEvents": [
@@ -43,7 +47,11 @@
         "extensions": [
           ".rsx"
         ],
-        "configuration": "./language-configuration.json"
+        "configuration": "./language-configuration.json",
+        "icon": {
+          "light": "./icon.png",
+          "dark": "./icon.png"
+        }
       }
     ],
     "grammars": [
@@ -58,6 +66,40 @@
         "language": "rsx",
         "path": "./snippets/rsx.json"
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "rediv.insertComponent",
+        "title": "Rediv: Insert Component Skeleton"
+      },
+      {
+        "command": "rediv.openReadme",
+        "title": "Rediv: Open Extension README"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "rediv.insertComponent",
+          "when": "editorLangId == rsx",
+          "group": "1_modification"
+        }
+      ]
+    }
+  },
+  "galleryBanner": {
+    "color": "#1f2430",
+    "theme": "dark"
+  },
+  "homepage": "https://github.com/Bloby22/rediv-rs",
+  "qna": false,
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
+  "scripts": {
+    "package": "npx --yes @vscode/vsce package",
+    "vscode:prepublish": "node --check extension.js"
   }
 }
