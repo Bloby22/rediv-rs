@@ -1,0 +1,42 @@
+{
+  "Component": {
+    "prefix": "component",
+    "body": [
+      "#[component]",
+      "pub fn ${1:ComponentName}() -> Element {",
+      "    ${0:<div></div>}",
+      "}"
+    ],
+    "description": "Create a Rediv component"
+  },
+  "Element": {
+    "prefix": "el",
+    "body": [
+      "<${1:div}>",
+      "    ${0}",
+      "</${1:div}>"
+    ],
+    "description": "Create an RSX element"
+  },
+  "Event handler": {
+    "prefix": "on",
+    "body": [
+      "onclick={move |event| ${0}}"
+    ],
+    "description": "Add a click event handler"
+  },
+  "State hook": {
+    "prefix": "use_state",
+    "body": [
+      "let ${1:value} = use_state(|| ${2:initial_value});"
+    ],
+    "description": "Create component state"
+  },
+  "Conditional class": {
+    "prefix": "class_if",
+    "body": [
+      "class_if(${1:condition}, \"${2:class-name}\")"
+    ],
+    "description": "Add a class conditionally"
+  }
+}
