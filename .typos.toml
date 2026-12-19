@@ -1,0 +1,13 @@
+[default]
+extend-ignore-re = [
+    # Hex colours and hashes are not words.
+    "#[0-9a-fA-F]{6}",
+]
+
+[type.rs]
+extend-glob = ["*.rsx"]
+
+[default.extend-words]
+# Project vocabulary that spell checkers like to flag.
+rsx = "rsx"
+tauri = "tauri"
