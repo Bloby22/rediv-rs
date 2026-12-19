@@ -1,0 +1,75 @@
+[package]
+name = "rediv"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Rust + JSX-like syntax (.rsx) for web and desktop (Tauri)"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Bloby22/rediv-rs"
+keywords = ["rsx", "wasm", "web", "tauri", "ui"]
+categories = ["gui", "wasm", "web-programming"]
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "rediv"
+path = "src/main.rs"
+required-features = ["cli"]
+
+# Features
+[features]
+default = ["web"]
+compiler = []
+cli = ["compiler"]
+
+# Run in browser (WASM + DOM)
+web = [
+    "dep:wasm-bindgen",
+    "dep:web-sys",
+    "dep:js-sys",
+    "dep:wasm-bindgen-futures",
+    "dep:console_error_panic_hook",
+]
+
+tauri = [
+    "web",
+    "dep:serde",
+    "dep:serde-wasm-bindgen",
+]
+
+desktop = ["dep:tauri", "dep:serde"]
+
+[dependencies]
+wasm-bindgen = { version = "0.2", optional = true }
+wasm-bindgen-futures = { version = "0.4", optional = true }
+js-sys = { version = "0.3", optional = true }
+console_error_panic_hook = { version = "0.1", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde-wasm-bindgen = { version = "0.6", optional = true }
+
+[dependencies.web-sys]
+version = "0.3"
+optional = true
+features = [
+    "Window", "Document", "Element", "HtmlElement", "Node", "NodeList",
+    "Text", "Comment", "DocumentFragment",
+    "Event", "EventTarget", "AddEventListenerOptions", "MouseEvent", "KeyboardEvent", "InputEvent",
+    "HtmlInputElement", "HtmlTextAreaElement", "HtmlSelectElement",
+    "History", "Location", "console",
+]
+
+# Only for native build
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tauri = { version = "2", optional = true, default-features = false }
+
+# Profiles
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev]
+opt-level = 0
