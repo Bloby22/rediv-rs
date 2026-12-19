@@ -35,7 +35,8 @@ The extension is not published to the Marketplace yet; run it from source:
 | `language-configuration.json`     | Brackets, comments and word rules        |
 | `syntaxes/rsx.tmLanguage.json`    | TextMate grammar for highlighting        |
 | `snippets/rsx.json`               | RSX snippets                             |
-| `favicon.svg`                     | Extension icon                           |
+| `icon.png`                        | Extension icon (128×128)                 |
+| `favicon.svg`                     | Source artwork for the icon              |
 
 ## License
 
