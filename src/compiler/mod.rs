@@ -1,12 +1,7 @@
 pub mod analyze;
-pub mod ast;
 pub mod codegen;
-pub mod diagnostics;
-pub mod format;
-pub mod lexer;
+pub mod frontend;
 pub mod parser;
-pub mod source;
-pub mod sourcemap;
-pub mod span;
-pub mod token;
-pub mod visit;
+
+// Preserve flat module paths after grouping.
+pub use frontend::{ast, diagnostics, format, lexer, source, sourcemap, span, token, visit};
