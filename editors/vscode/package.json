@@ -5,6 +5,22 @@
   "version": "0.1.0",
   "publisher": "rediv",
   "license": "MIT OR Apache-2.0",
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Bloby22/rediv-rs.git",
+    "directory": "editors/vscode"
+  },
+  "bugs": {
+    "url": "https://github.com/Bloby22/rediv-rs/issues"
+  },
+  "keywords": [
+    "rsx",
+    "rediv",
+    "rust",
+    "jsx",
+    "wasm"
+  ],
   "engines": {
     "vscode": "^1.85.0"
   },
