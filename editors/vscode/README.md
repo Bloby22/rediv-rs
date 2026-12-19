@@ -1,9 +1,44 @@
 # Rediv RSX for VS Code
 
-This extension registers `.rsx` files, adds syntax highlighting and snippets,
-and completes common HTML tags, RSX attributes, event handlers, and runtime
-helpers.
+Editor support for [rediv-rs](../../README.md) `.rsx` files: Rust components
+with JSX-like templates.
 
-To try it locally, open this folder in VS Code and press **F5** to launch an
-Extension Development Host. Open an `.rsx` file there and type `<`, a space
-inside an opening tag, or `{` to see completions.
+## Features
+
+- **Syntax highlighting** for `.rsx` files (Rust code and markup).
+- **Snippets** for common RSX patterns.
+- **Completions** for HTML tags, RSX attributes, event handlers and runtime
+  helpers — type `<`, a space inside an opening tag, or `{` to trigger them.
+- **Language configuration**: bracket matching, auto-closing pairs and
+  comment toggling for `.rsx` files.
+
+## Requirements
+
+- Visual Studio Code 1.85 or newer.
+
+## Try it locally
+
+The extension is not published to the Marketplace yet; run it from source:
+
+1. Open this folder (`editors/vscode`) in VS Code.
+2. Press **F5** to launch an Extension Development Host.
+3. In the new window, open an `.rsx` file — for example
+   [`examples/counter/src/main.rsx`](../../examples/counter/src/main.rsx).
+4. Type `<`, a space inside an opening tag, or `{` to see completions.
+
+## What's in this folder
+
+| File                              | Purpose                                  |
+|-----------------------------------|------------------------------------------|
+| `package.json`                    | Extension manifest                       |
+| `extension.js`                    | Completion provider                      |
+| `language-configuration.json`     | Brackets, comments and word rules        |
+| `syntaxes/rsx.tmLanguage.json`    | TextMate grammar for highlighting        |
+| `snippets/rsx.json`               | RSX snippets                             |
+| `favicon.svg`                     | Extension icon                           |
+
+## License
+
+Licensed under either of [MIT](../../LICENSE-MIT) or
+[Apache-2.0](../../LICENSE-APACHE), at your option — the same terms as
+rediv-rs itself.
