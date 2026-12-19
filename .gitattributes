@@ -1,0 +1,26 @@
+# Normalize line endings for text files.
+* text=auto eol=lf
+
+# Keep the languages used in this repository visible in GitHub statistics.
+*.rs linguist-language=Rust linguist-detectable=true
+*.rsx linguist-language=Rust linguist-detectable=true
+*.js linguist-language=JavaScript linguist-detectable=true
+*.html linguist-language=HTML linguist-detectable=true
+*.toml linguist-language=TOML linguist-detectable=true
+Justfile linguist-language=Just linguist-detectable=true
+Taskfile.yml linguist-language=YAML linguist-detectable=true
+
+# Documentation should not skew the language statistics.
+*.md linguist-documentation=true
+
+# Generated lockfiles are not hand-written source code.
+Cargo.lock linguist-generated=true
+examples/**/Cargo.lock linguist-generated=true
+
+# Binary assets.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.wasm binary
