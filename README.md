@@ -75,23 +75,8 @@ src/
   tauri/      Tauri integration
 examples/     Runnable examples (start with examples/counter)
 editors/      Editor support (VS Code extension sources)
-docs/         Guide and reference documentation
 tests/        Integration tests
 ```
-
-## Documentation
-
-- [Getting started](docs/guide/getting-started.md)
-- [Syntax](docs/guide/syntax.md) ·
-  [Components](docs/guide/components.md) ·
-  [State](docs/guide/state.md) ·
-  [Events](docs/guide/events.md) ·
-  [Router](docs/guide/router.md) ·
-  [Tauri](docs/guide/tauri.md) ·
-  [FAQ](docs/guide/faq.md)
-- Reference: [CLI](docs/reference/cli.md) ·
-  [Architecture](docs/reference/architecture.md) ·
-  [Index](docs/reference/index.md)
 
 ## Editor support
 
