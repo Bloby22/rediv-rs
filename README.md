@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="editors/vscode/icon.png" alt="Rediv orange Rust-style tools icon" width="128" height="128">
+
 # rediv-rs
 
 **Write web and desktop interfaces in Rust, with JSX-like `.rsx` templates.**
@@ -496,7 +498,7 @@ tests/        Integration tests (lexer, parser, codegen, analysis, CLI)
 
 ## Editor support
 
-VS Code extension sources live in [`editors/vscode`](editors/vscode/README.md):
+<img src="editors/vscode/icon.png" alt="Rediv icon" width="20" height="20"> VS Code extension sources live in [`editors/vscode`](editors/vscode/README.md):
 syntax highlighting, snippets, completions for tags, attributes and event
 handlers, and language configuration (bracket matching, auto-closing pairs,
 comment toggling) for `.rsx` files.
