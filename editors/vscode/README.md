@@ -1,4 +1,4 @@
-# Rediv RSX for VS Code
+# <img src="icon.png" alt="Rediv orange Rust-style tools icon" width="32" height="32"> Rediv RSX for VS Code
 
 Editor support for [rediv-rs](../../README.md) `.rsx` files: Rust components
 with JSX-like templates.
