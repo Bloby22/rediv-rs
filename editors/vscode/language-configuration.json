@@ -51,14 +51,6 @@
         "string",
         "comment"
       ]
-    },
-    {
-      "open": "<",
-      "close": ">",
-      "notIn": [
-        "string",
-        "comment"
-      ]
     }
   ],
   "surroundingPairs": [
@@ -98,6 +90,21 @@
     {
       "beforeText": "<([A-Za-z][\\w:-]*)[^>/]*>$",
       "afterText": "^</",
+      "action": {
+        "indent": "indentOutdent",
+        "appendText": ""
+      }
+    },
+    {
+      "beforeText": "^\\s*///?$",
+      "action": {
+        "indent": "none",
+        "appendText": "// "
+      }
+    },
+    {
+      "beforeText": "\\{[^}]*$",
+      "afterText": "^\\}",
       "action": {
         "indent": "indentOutdent",
         "appendText": ""
