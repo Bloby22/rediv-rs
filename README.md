@@ -490,7 +490,8 @@ src/
   tauri/      Tauri integration from the webview (WASM)
   desktop/    Native desktop support
 crates/
-  lucide-rediv/  Lucide-style SVG icons as Rediv components (see its README)
+  lucide-rediv/  All 2,199 Lucide SVG icons as Rediv components (see its README)
+  rediv-tailwind/  Tailwind-style utility classes: merging + CSS generation (see its README)
 examples/     Runnable examples (start with examples/counter)
 editors/      Editor support (VS Code extension sources)
 templates/    Project templates used by `rediv init` (web, tauri)
