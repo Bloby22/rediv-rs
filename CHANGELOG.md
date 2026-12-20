@@ -12,6 +12,15 @@ so it can be spotted at a glance.
 
 ### Added
 
+- New workspace crate `crates/rediv-sdk` (0.1.0): the Rediv SDK. One
+  dependency re-exports the runtime and every library crate behind
+  feature flags — `app` preset by default (core, ui, router, state,
+  form, fetch, icons, tailwind, animation), `full` adds postcss, sass,
+  testing and devtools, or pick individual features for a minimal
+  tree. Includes a namespaced prelude, a machine-readable module
+  catalogue (`modules()` / `has_module()`), an `sdk_tour` example and
+  the SDK guide in `docs/SDK.md`.
+
 - New `rediv::util` module with small pure helpers that work on every
   target: `classes` for conditional class names, `slugify` for URL
   slugs, `escape_html` for safe interpolation into markup,
