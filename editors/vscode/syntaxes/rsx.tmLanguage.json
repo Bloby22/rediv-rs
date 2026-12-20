@@ -1,14 +1,30 @@
 {
+  "name": "Rediv RSX",
   "scopeName": "source.rsx",
+  "fileTypes": [
+    "rsx"
+  ],
   "patterns": [
     {
       "include": "#comments"
     },
     {
+      "include": "#attributes-rust"
+    },
+    {
       "include": "#strings"
     },
     {
-      "include": "#component"
+      "include": "#tags"
+    },
+    {
+      "include": "#expressions"
+    },
+    {
+      "include": "#entities"
+    },
+    {
+      "include": "#macros"
     },
     {
       "include": "#keywords"
@@ -17,80 +33,302 @@
       "include": "#numbers"
     },
     {
-      "include": "#tags"
+      "include": "#lifetimes"
     },
     {
-      "include": "#expressions"
+      "include": "#operators"
     }
   ],
   "repository": {
     "comments": {
       "patterns": [
         {
+          "name": "comment.line.documentation.rsx",
+          "match": "^\\s*///.*$"
+        },
+        {
+          "name": "comment.line.documentation.rsx",
+          "match": "^\\s*//!.*$"
+        },
+        {
           "name": "comment.line.double-slash.rsx",
           "match": "//.*$"
         },
         {
+          "name": "comment.block.documentation.rsx",
+          "begin": "/\\*!",
+          "end": "\\*/",
+          "patterns": [
+            {
+              "include": "#comments"
+            }
+          ]
+        },
+        {
           "name": "comment.block.rsx",
           "begin": "/\\*",
-          "end": "\\*/"
+          "end": "\\*/",
+          "patterns": [
+            {
+              "include": "#comments"
+            }
+          ]
         }
       ]
     },
     "strings": {
       "patterns": [
         {
+          "name": "string.quoted.double.raw.rsx",
+          "begin": "\\br(#+)\"",
+          "end": "\"\\1"
+        },
+        {
           "name": "string.quoted.double.rsx",
-          "begin": "\"",
+          "begin": "b?\"",
           "end": "\"",
           "patterns": [
             {
               "name": "constant.character.escape.rsx",
-              "match": "\\\\."
+              "match": "\\\\(x[0-9a-fA-F]{2}|u\\{[0-9a-fA-F_]+\\}|.)"
+            },
+            {
+              "name": "meta.interpolation.rsx",
+              "begin": "\\{",
+              "end": "\\}",
+              "patterns": [
+                {
+                  "include": "#format-spec"
+                }
+              ]
             }
           ]
         },
         {
           "name": "string.quoted.single.rsx",
-          "begin": "'",
-          "end": "'",
+          "match": "b?'(\\\\.|[^\\\\'])'"
+        }
+      ]
+    },
+    "format-spec": {
+      "patterns": [
+        {
+          "name": "variable.other.interpolation.rsx",
+          "match": "[A-Za-z_]\\w*"
+        },
+        {
+          "name": "constant.numeric.rsx",
+          "match": "[0-9]+"
+        },
+        {
+          "name": "keyword.operator.format.rsx",
+          "match": ":[^}]*"
+        }
+      ]
+    },
+    "attributes-rust": {
+      "patterns": [
+        {
+          "name": "meta.attribute.rsx",
+          "begin": "#!?\\[",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.definition.attribute.rsx"
+            }
+          },
+          "end": "\\]",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.attribute.rsx"
+            }
+          },
           "patterns": [
             {
-              "name": "constant.character.escape.rsx",
-              "match": "\\\\."
+              "name": "entity.name.function.attribute.rsx",
+              "match": "\\b(component|derive|allow|warn|deny|cfg|test|inline|must_use|deprecated|doc|path|target_feature)\\b"
+            },
+            {
+              "include": "#strings"
+            },
+            {
+              "include": "#numbers"
+            },
+            {
+              "name": "variable.parameter.rsx",
+              "match": "\\b[A-Za-z_]\\w*(?=\\s*=)"
+            },
+            {
+              "name": "punctuation.separator.rsx",
+              "match": ",|::"
             }
           ]
         }
       ]
     },
-    "component": {
+    "lifetimes": {
       "patterns": [
         {
-          "name": "keyword.attribute.component.rsx",
-          "match": "#\\[component\\]"
+          "name": "storage.modifier.lifetime.rsx",
+          "match": "'[A-Za-z_]\\w*\\b"
+        }
+      ]
+    },
+    "macros": {
+      "patterns": [
+        {
+          "name": "entity.name.function.macro.rsx",
+          "match": "\\b[A-Za-z_]\\w*!(?=\\s*[\\(\\[\\{])"
+        },
+        {
+          "name": "keyword.operator.macro.rsx",
+          "match": "!"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.rsx",
+          "match": "\\b(if|else|match|for|while|loop|return|break|continue|move|async|await|in|where|as|dyn|box|yield|try)\\b"
+        },
+        {
+          "name": "storage.type.rsx",
+          "match": "\\b(pub|fn|let|mut|struct|enum|impl|trait|use|const|static|ref|type|mod|crate|self|Self|super|unsafe|extern|abstract|override|final|virtual)\\b"
+        },
+        {
+          "name": "storage.modifier.rsx",
+          "match": "\\b(mut|ref|move|async|unsafe|const)\\b(?=\\s*(\\||fn|let))"
+        },
+        {
+          "name": "support.type.rsx",
+          "match": "\\b(Element|State|Signal|Store|Memo|Props|Children|Component|NodeRef|FutureState|Ref)\\b"
+        },
+        {
+          "name": "support.function.rsx",
+          "match": "\\b(use_state|use_effect|use_ref|use_future|use_context|provide_context|el|text|fragment|keyed|mount|mount_component|unmount|navigate|current_path|node_ref|style_node|class_if|bind_value|bind_checked|inner_html)\\b"
+        },
+        {
+          "name": "constant.language.rsx",
+          "match": "\\b(true|false|None|Some|Ok|Err)\\b"
+        },
+        {
+          "name": "constant.other.caps.rsx",
+          "match": "\\b[A-Z][A-Z0-9_]{2,}\\b"
+        },
+        {
+          "name": "entity.name.type.rsx",
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+        },
+        {
+          "name": "entity.name.module.rsx",
+          "match": "\\b[a-z_]\\w*(?=::)"
+        },
+        {
+          "name": "entity.name.function.rsx",
+          "match": "\\b[a-z_]\\w*(?=\\s*\\()"
+        },
+        {
+          "name": "variable.other.property.rsx",
+          "match": "(?<=\\.)[a-z_]\\w*\\b"
+        },
+        {
+          "name": "variable.parameter.closure.rsx",
+          "match": "(?<=\\|)[A-Za-z_]\\w*(?=\\s*[,|])"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.rsx",
+          "match": "\\b0x[0-9a-fA-F_]+(u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize)?\\b"
+        },
+        {
+          "name": "constant.numeric.binary.rsx",
+          "match": "\\b0b[01_]+(u8|u16|u32|u64|usize|i32|i64|isize)?\\b"
+        },
+        {
+          "name": "constant.numeric.octal.rsx",
+          "match": "\\b0o[0-7_]+(u8|u16|u32|u64|usize|i32|i64|isize)?\\b"
+        },
+        {
+          "name": "constant.numeric.rsx",
+          "match": "\\b[0-9][0-9_]*(\\.[0-9][0-9_]*)?([eE][+-]?[0-9]+)?(u8|u16|u32|u64|u128|usize|i8|i16|i32|i64|i128|isize|f32|f64)?\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.arrow.rsx",
+          "match": "->|=>"
+        },
+        {
+          "name": "keyword.operator.comparison.rsx",
+          "match": "==|!=|<=|>=|<|>(?![A-Za-z])"
+        },
+        {
+          "name": "keyword.operator.logical.rsx",
+          "match": "&&|\\|\\||!"
+        },
+        {
+          "name": "keyword.operator.assignment.rsx",
+          "match": "\\+=|-=|\\*=|/=|%=|=(?!=)"
+        },
+        {
+          "name": "keyword.operator.arithmetic.rsx",
+          "match": "\\+|-|\\*|/|%"
+        },
+        {
+          "name": "keyword.operator.range.rsx",
+          "match": "\\.\\.=|\\.\\."
+        },
+        {
+          "name": "keyword.operator.borrow.rsx",
+          "match": "&(?=\\s*[A-Za-z_(])"
+        },
+        {
+          "name": "punctuation.separator.path.rsx",
+          "match": "::"
+        },
+        {
+          "name": "punctuation.accessor.rsx",
+          "match": "\\.(?=[A-Za-z_])"
+        },
+        {
+          "name": "keyword.operator.question.rsx",
+          "match": "\\?"
+        }
+      ]
+    },
+    "entities": {
+      "patterns": [
+        {
+          "name": "constant.character.entity.rsx",
+          "match": "&(#\\d+|#x[0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]+);"
         }
       ]
     },
     "tags": {
       "patterns": [
         {
+          "name": "meta.tag.fragment.rsx",
+          "match": "</?>",
+          "captures": {
+            "0": {
+              "name": "punctuation.definition.tag.rsx"
+            }
+          }
+        },
+        {
           "name": "meta.tag.rsx",
-          "begin": "(</?)([A-Za-z][A-Za-z0-9:_-]*)",
+          "begin": "(</?)([A-Z][A-Za-z0-9:_-]*)",
           "beginCaptures": {
             "1": {
               "name": "punctuation.definition.tag.rsx"
             },
             "2": {
-              "patterns": [
-                {
-                  "name": "entity.name.type.component.rsx",
-                  "match": "^[A-Z].*"
-                },
-                {
-                  "name": "entity.name.tag.rsx",
-                  "match": ".*"
-                }
-              ]
+              "name": "entity.name.type.component.rsx"
             }
           },
           "end": "(/?>)",
@@ -105,6 +343,38 @@
             },
             {
               "include": "#expressions"
+            },
+            {
+              "include": "#strings"
+            }
+          ]
+        },
+        {
+          "name": "meta.tag.rsx",
+          "begin": "(</?)([a-z][A-Za-z0-9:_-]*)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.rsx"
+            },
+            "2": {
+              "name": "entity.name.tag.rsx"
+            }
+          },
+          "end": "(/?>)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.rsx"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#expressions"
+            },
+            {
+              "include": "#strings"
             }
           ]
         }
@@ -113,12 +383,64 @@
     "attributes": {
       "patterns": [
         {
+          "name": "meta.attribute.style.rsx",
+          "begin": "\\b(style)(\\s*=\\s*)(\")",
+          "beginCaptures": {
+            "1": {
+              "name": "entity.other.attribute-name.rsx"
+            },
+            "2": {
+              "name": "keyword.operator.assignment.rsx"
+            },
+            "3": {
+              "name": "punctuation.definition.string.begin.rsx"
+            }
+          },
+          "end": "\"",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.rsx"
+            }
+          },
+          "patterns": [
+            {
+              "include": "source.css"
+            }
+          ]
+        },
+        {
+          "name": "meta.attribute.spread.rsx",
+          "begin": "\\{\\.\\.\\.",
+          "end": "\\}",
+          "patterns": [
+            {
+              "include": "source.rust"
+            }
+          ]
+        },
+        {
           "name": "entity.other.attribute-name.event.rsx",
-          "match": "\\b(on[a-z]+|bind:[A-Za-z_][\\w-]*)\\b"
+          "match": "\\bon[a-z]+\\b(?=\\s*=)"
+        },
+        {
+          "name": "entity.other.attribute-name.bind.rsx",
+          "match": "\\bbind:[A-Za-z_][\\w-]*\\b(?=\\s*=)"
+        },
+        {
+          "name": "entity.other.attribute-name.aria.rsx",
+          "match": "\\baria-[a-z-]+\\b(?=\\s*=)"
+        },
+        {
+          "name": "entity.other.attribute-name.data.rsx",
+          "match": "\\bdata-[a-z0-9-]+\\b(?=\\s*=)"
         },
         {
           "name": "entity.other.attribute-name.rsx",
           "match": "\\b[A-Za-z_:][A-Za-z0-9:_.-]*(?=\\s*=)"
+        },
+        {
+          "name": "entity.other.attribute-name.boolean.rsx",
+          "match": "\\b(disabled|checked|required|readonly|selected|multiple|open|hidden|controls|autoplay|loop|muted|autofocus|novalidate|reversed|default|allowfullscreen|playsinline|defer|async|nomodule)\\b"
         },
         {
           "name": "keyword.operator.assignment.rsx",
@@ -144,41 +466,39 @@
           },
           "patterns": [
             {
-              "include": "source.rust"
+              "include": "#comments"
+            },
+            {
+              "include": "#strings"
+            },
+            {
+              "include": "#attributes-rust"
+            },
+            {
+              "include": "#tags"
+            },
+            {
+              "include": "#entities"
+            },
+            {
+              "include": "#expressions"
+            },
+            {
+              "include": "#macros"
+            },
+            {
+              "include": "#keywords"
+            },
+            {
+              "include": "#numbers"
+            },
+            {
+              "include": "#lifetimes"
+            },
+            {
+              "include": "#operators"
             }
           ]
-        }
-      ]
-    },
-    "keywords": {
-      "patterns": [
-        {
-          "name": "keyword.control.rsx",
-          "match": "\\b(if|else|match|for|while|loop|return|move|async|await)\\b"
-        },
-        {
-          "name": "storage.type.rsx",
-          "match": "\\b(pub|fn|let|mut|struct|enum|impl|trait|use|const|static|ref)\\b"
-        },
-        {
-          "name": "support.type.rsx",
-          "match": "\\b(Element|State|Signal|Store|Memo|Props|Children|Component)\\b"
-        },
-        {
-          "name": "support.function.rsx",
-          "match": "\\b(use_state|use_effect|use_ref|use_future|use_context|provide_context|el|text|fragment|keyed|mount|mount_component|node_ref|style_node)\\b"
-        }
-      ]
-    },
-    "numbers": {
-      "patterns": [
-        {
-          "name": "constant.numeric.rsx",
-          "match": "\\b[0-9][0-9_]*(\\.[0-9]+)?([eE][+-]?[0-9]+)?(u8|u16|u32|u64|usize|i8|i16|i32|i64|isize|f32|f64)?\\b"
-        },
-        {
-          "name": "constant.language.rsx",
-          "match": "\\b(true|false|None|Some|Ok|Err)\\b"
         }
       ]
     }
