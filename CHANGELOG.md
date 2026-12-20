@@ -121,6 +121,15 @@ so it can be spotted at a glance.
   nodes and renders an overlay node; it is instrumentation, not a
   browser extension.
 
+### Fixed
+
+- `SourceMap::to_json` now escapes the source and generated paths as
+  JSON. It previously used Rust debug formatting, which writes control
+  characters as `\u{1}` — output no JSON parser accepts. Covered by
+  the new `tests/sourcemap.rs`, which also tests `SourceMap::lookup`
+  (exact hit, nearest-previous fallback, and the before-first-entry
+  and empty-map cases).
+
 ## [0.2.0] - 2026-12-20
 
 ### Added
