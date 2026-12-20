@@ -1,3 +1,9 @@
+[workspace]
+members = [".", "crates/lucide-rediv"]
+default-members = ["."]
+exclude = ["examples/counter"]
+resolver = "3"
+
 [package]
 name = "rediv"
 version = "0.2.0"
