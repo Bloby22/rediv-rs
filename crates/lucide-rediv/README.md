@@ -4,9 +4,12 @@ Lucide-style SVG icons for [Rediv](../../README.md), plus plain SVG strings
 for anywhere else.
 
 Every icon is a static constant on Lucide's 24x24 stroked grid — no icon
-font, no JavaScript, no runtime fetching. The crate ships a curated subset
-of [Lucide](https://lucide.dev) (59 icons: arrows, actions, interface
-objects, status/files/security), not the full catalogue.
+font, no JavaScript, no runtime fetching. The crate ships the complete
+[Lucide](https://lucide.dev) set: all 2,199 icons from the official
+lucide-static 1.94.0 data, generated into per-letter modules
+(`icons::a` … `icons::z`) with no hand-drawn or custom SVG. The older
+category modules (`icons::actions`, `icons::arrows`, `icons::interface`,
+`icons::status`) remain as re-exports.
 
 ## In a Rediv component
 
