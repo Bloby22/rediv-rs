@@ -502,12 +502,37 @@ crates/
   rediv-animation/ Animation: easing, tweens, springs, keyframes, timelines (see its README)
   rediv-testing/   Testing utilities: queries, user events, snapshots, fake timers (see its README)
   rediv-devtools/  Developer tools: tree inspector, render profiler, logs, reports (see its README)
+  rediv-sdk/       The Rediv SDK: one crate re-exporting every library behind feature flags
 examples/     Runnable examples (start with examples/counter)
 editors/      Editor support (VS Code extension sources)
 templates/    Project templates used by `rediv init` (web, tauri)
 benches/      Reserved benchmark entry points (parser, diff)
 tests/        Integration tests (lexer, parser, codegen, analysis, CLI)
 ```
+
+## The Rediv SDK
+
+Rediv is a small SDK, not just a runtime. Depend on one crate and pick
+what you need by feature flag:
+
+```toml
+[dependencies]
+rediv-sdk = { path = "crates/rediv-sdk" }   # app preset
+# rediv-sdk = { path = "crates/rediv-sdk", features = ["full"] }
+```
+
+```rust
+use rediv_sdk::prelude::*;
+
+let button = ui::Button::new("Save").variant(ui::Variant::Primary);
+let icon = icons::icons::CHECK.svg(icons::IconProps::new().size(16));
+```
+
+The default `app` preset brings the runtime, UI components, router,
+state, forms, fetch, all 2,199 Lucide icons, Tailwind utilities and
+animation; `full` adds PostCSS, Sass, testing and devtools. Every
+crate also works standalone. The full map — modules, presets, CLI and
+editor support, with honest limits — is in [docs/SDK.md](docs/SDK.md).
 
 ## Editor support
 
