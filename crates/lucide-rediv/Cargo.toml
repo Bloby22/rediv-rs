@@ -1,9 +1,9 @@
 [package]
 name = "lucide-rediv"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Lucide-style SVG icons as Rediv components and plain SVG strings"
+description = "All 2,199 Lucide SVG icons as Rediv components and plain SVG strings"
 license = "ISC"
 repository = "https://github.com/Bloby22/rediv-rs"
 keywords = ["icons", "lucide", "rediv", "svg", "ui"]
