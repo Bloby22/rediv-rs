@@ -1,6 +1,6 @@
 //! The primitive SVG shapes an icon is drawn from.
 //!
-//! Lucide icons live on a 24x24 grid and are stroked, never filled. Every
+//! Lucide icons live on a 24x24 grid and are stroked (a few dots are filled). Every
 //! icon in this crate is a static list of these shapes, so rendering an icon
 //! is just writing the shapes out with the shared stroke attributes.
 
@@ -19,6 +19,20 @@ pub enum Shape {
         cy: f32,
         /// Radius.
         r: f32,
+        /// Fill with `currentColor` instead of only stroking (the small
+        /// dots in a few Lucide icons).
+        fill: bool,
+    },
+    /// An SVG `<ellipse>`.
+    Ellipse {
+        /// Centre x coordinate.
+        cx: f32,
+        /// Centre y coordinate.
+        cy: f32,
+        /// Horizontal radius.
+        rx: f32,
+        /// Vertical radius.
+        ry: f32,
     },
     /// An SVG `<line>`.
     Line {
@@ -45,8 +59,10 @@ pub enum Shape {
         width: f32,
         /// Height.
         height: f32,
-        /// Corner radius.
+        /// Horizontal corner radius.
         rx: f32,
+        /// Vertical corner radius.
+        ry: f32,
     },
 }
 
@@ -58,7 +74,22 @@ impl Shape {
 
     /// A `<circle>` shape.
     pub const fn circle(cx: f32, cy: f32, r: f32) -> Self {
-        Self::Circle { cx, cy, r }
+        Self::Circle {
+            cx,
+            cy,
+            r,
+            fill: false,
+        }
+    }
+
+    /// A `<circle>` shape filled with `currentColor`.
+    pub const fn circle_fill(cx: f32, cy: f32, r: f32, fill: bool) -> Self {
+        Self::Circle { cx, cy, r, fill }
+    }
+
+    /// An `<ellipse>` shape.
+    pub const fn ellipse(cx: f32, cy: f32, rx: f32, ry: f32) -> Self {
+        Self::Ellipse { cx, cy, rx, ry }
     }
 
     /// A `<line>` shape.
@@ -84,6 +115,19 @@ impl Shape {
             width,
             height,
             rx,
+            ry: rx,
+        }
+    }
+
+    /// A `<rect>` shape with separate horizontal and vertical corner radii.
+    pub const fn rect_ry(x: f32, y: f32, width: f32, height: f32, rx: f32, ry: f32) -> Self {
+        Self::Rect {
+            x,
+            y,
+            width,
+            height,
+            rx,
+            ry,
         }
     }
 
@@ -93,13 +137,24 @@ impl Shape {
             Self::Path(d) => {
                 let _ = write!(out, "<path d=\"{d}\"/>");
             }
-            Self::Circle { cx, cy, r } => {
+            Self::Circle { cx, cy, r, fill } => {
                 let _ = write!(
                     out,
-                    "<circle cx=\"{}\" cy=\"{}\" r=\"{}\"/>",
+                    "<circle cx=\"{}\" cy=\"{}\" r=\"{}\"{}/>",
                     num(cx),
                     num(cy),
-                    num(r)
+                    num(r),
+                    if fill { " fill=\"currentColor\"" } else { "" }
+                );
+            }
+            Self::Ellipse { cx, cy, rx, ry } => {
+                let _ = write!(
+                    out,
+                    "<ellipse cx=\"{}\" cy=\"{}\" rx=\"{}\" ry=\"{}\"/>",
+                    num(cx),
+                    num(cy),
+                    num(rx),
+                    num(ry)
                 );
             }
             Self::Line { x1, y1, x2, y2 } => {
@@ -124,15 +179,17 @@ impl Shape {
                 width,
                 height,
                 rx,
+                ry,
             } => {
                 let _ = write!(
                     out,
-                    "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\"/>",
+                    "<rect x=\"{}\" y=\"{}\" width=\"{}\" height=\"{}\" rx=\"{}\" ry=\"{}\"/>",
                     num(x),
                     num(y),
                     num(width),
                     num(height),
-                    num(rx)
+                    num(rx),
+                    num(ry)
                 );
             }
         }
