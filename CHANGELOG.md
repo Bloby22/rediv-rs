@@ -10,6 +10,8 @@ so it can be spotted at a glance.
 
 ## [Unreleased]
 
+- Portfolio example under `examples/portfolio`, built with the Rediv SDK.
+
 ### Added
 
 - New workspace crate `crates/rediv-sdk` (0.1.0): the Rediv SDK. One
