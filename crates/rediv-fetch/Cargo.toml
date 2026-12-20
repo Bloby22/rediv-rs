@@ -1,0 +1,28 @@
+[package]
+name = "rediv-fetch"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Fetch-style HTTP client core for Rediv: requests, JSON, retry, cache and query state in Rust"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Bloby22/rediv-rs"
+keywords = ["fetch", "http", "json", "rediv", "wasm"]
+categories = ["gui", "wasm", "web-programming"]
+
+[features]
+default = ["rediv"]
+# Rediv integration: the `use_query`/`spawn_query` helpers that write fetch
+# results into a Rediv `State`. Only available on wasm32, where the Rediv
+# runtime exists; the request/response core, JSON, retry policy, cache and
+# query state machine work on every target with no external dependencies.
+# Disable default features to use the core without Rediv.
+rediv = ["dep:rediv"]
+
+# Real network access exists only in the browser, through the Fetch API.
+# These dependencies are therefore wasm32-only; native builds pull in
+# nothing at all.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+rediv = { path = "../..", optional = true }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
