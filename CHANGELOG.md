@@ -29,6 +29,20 @@ so it can be spotted at a glance.
   stacked variants, opacity modifiers and arbitrary values, reporting
   unknown classes instead of dropping them. On wasm32, `install` injects
   the generated CSS through the Rediv runtime.
+- New workspace crate `crates/rediv-postcss` (0.1.0): PostCSS-style CSS
+  processing in pure Rust. A structural parser and plugin pipeline with
+  built-in nesting, custom media, custom properties, autoprefixer,
+  `@import` inlining and minify plugins, a `Processor::preset()` wiring
+  up the common transforms, closure plugins via `plugin_fn`, and runtime
+  injection through the Rediv runtime on wasm32.
+- New workspace crate `crates/rediv-sass` (0.1.0): a Sass (SCSS)
+  compiler in pure Rust — variables with `!default`/`!global`, nesting
+  with `&`, mixins with `@content`, functions, `@if`/`@for`/`@each`/
+  `@while`, `@use` modules with namespaces and `with (…)` configuration,
+  `@import` partials, `@extend` with placeholders, interpolation,
+  unit arithmetic, lists/maps and the common built-in functions.
+  Compressed output reuses the rediv-postcss minifier; on wasm32,
+  `install` injects the compiled CSS through the Rediv runtime.
 
 ## [0.2.0] - 2026-12-20
 
