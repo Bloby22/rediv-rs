@@ -58,7 +58,9 @@
   "Future hook": {
     "prefix": "use_future",
     "body": [
-      "let ${1:data} = use_future(|| async { ${0} });"
+      "use_future(async move {",
+      "    ${0}",
+      "});"
     ],
     "description": "Load asynchronous data"
   },
@@ -137,5 +139,157 @@
       "</button>"
     ],
     "description": "Stateful counter button"
+  },
+  "Table": {
+    "prefix": "table",
+    "body": [
+      "<table>",
+      "    <thead>",
+      "        <tr><th>${1:Name}</th><th>${2:Value}</th></tr>",
+      "    </thead>",
+      "    <tbody>",
+      "        {${3:rows}.iter().map(|row| <tr key={row.id}><td>{row.name.clone()}</td><td>{row.value.clone()}</td></tr>).collect::<Vec<_>>()}",
+      "    </tbody>",
+      "</table>"
+    ],
+    "description": "Table with keyed rows"
+  },
+  "Select": {
+    "prefix": "select",
+    "body": [
+      "<label for=\"${1:choice}\">${2:Choice}</label>",
+      "<select id=\"${1:choice}\" bind:value={${1:choice}}>",
+      "    <option value=\"${3:a}\">${4:A}</option>",
+      "    <option value=\"${5:b}\">${6:B}</option>",
+      "</select>"
+    ],
+    "description": "Bound select control"
+  },
+  "Navigation": {
+    "prefix": "nav",
+    "body": [
+      "<nav aria-label=\"${1:Main}\">",
+      "    <ul>",
+      "        <li><a href=\"${2:/}\">${3:Home}</a></li>",
+      "        <li><a href=\"${4:/about}\">${5:About}</a></li>",
+      "    </ul>",
+      "</nav>"
+    ],
+    "description": "Navigation list"
+  },
+  "Card": {
+    "prefix": "card",
+    "body": [
+      "<article class=\"card\">",
+      "    <h2>${1:Title}</h2>",
+      "    <p>${0}</p>",
+      "</article>"
+    ],
+    "description": "Article card"
+  },
+  "Match render": {
+    "prefix": "match",
+    "body": [
+      "{match ${1:state} {",
+      "    ${2:Some(value)} => <p>{value}</p>,",
+      "    None => <p>${0:Nothing here}</p>,",
+      "}}"
+    ],
+    "description": "Render by matching a value"
+  },
+  "Future match": {
+    "prefix": "future-state",
+    "body": [
+      "let ${1:data} = use_state(|| None::<${2:String}>);",
+      "let setter = ${1:data}.clone();",
+      "use_future(async move {",
+      "    setter.set(Some(${3:load().await}));",
+      "});",
+      "",
+      "{match ${1:data}.get() {",
+      "    Some(value) => <p>{value}</p>,",
+      "    None => <p aria-live=\"polite\">Loading\u2026</p>,",
+      "}}"
+    ],
+    "description": "Async data into state with loading fallback"
+  },
+  "Checkbox": {
+    "prefix": "checkbox",
+    "body": [
+      "<label>",
+      "    <input type=\"checkbox\" bind:checked={${1:enabled}} />",
+      "    ${2:Enabled}",
+      "</label>"
+    ],
+    "description": "Bound checkbox"
+  },
+  "Image": {
+    "prefix": "img",
+    "body": [
+      "<img src=\"${1:/image.png}\" alt=\"${2:Description}\" width=\"${3:640}\" height=\"${4:360}\" loading=\"lazy\" />"
+    ],
+    "description": "Accessible lazy image"
+  },
+  "Details": {
+    "prefix": "details",
+    "body": [
+      "<details>",
+      "    <summary>${1:More}</summary>",
+      "    <p>${0}</p>",
+      "</details>"
+    ],
+    "description": "Disclosure widget"
+  },
+  "Dialog": {
+    "prefix": "dialog",
+    "body": [
+      "<dialog open={${1:open}}>",
+      "    <h2>${2:Title}</h2>",
+      "    <p>${3}</p>",
+      "    <button type=\"button\" onclick={move |_| ${1:open}.set(false)}>Close</button>",
+      "</dialog>"
+    ],
+    "description": "Dialog controlled by state"
+  },
+  "Link button": {
+    "prefix": "link",
+    "body": [
+      "<a href=\"${1:/}\" onclick={move |event| { event.prevent_default(); let _ = navigate(\"${1:/}\"); }}>${0:Go}</a>"
+    ],
+    "description": "Router link without page reload"
+  },
+  "List empty state": {
+    "prefix": "list-empty",
+    "body": [
+      "{if ${1:items}.is_empty() {",
+      "    <p>${2:Nothing yet}</p>",
+      "} else {",
+      "    <ul>",
+      "        {${1:items}.iter().map(|item| <li key={item.id}>{item.label.clone()}</li>).collect::<Vec<_>>()}",
+      "    </ul>",
+      "}}"
+    ],
+    "description": "Keyed list with empty state"
+  },
+  "Mount app": {
+    "prefix": "mount",
+    "body": [
+      "fn main() {",
+      "    mount_component(\"#app\", ${1:App});",
+      "}"
+    ],
+    "description": "Mount the root component"
+  },
+  "Effect cleanup note": {
+    "prefix": "effect-fetch",
+    "body": [
+      "use_effect(move || {",
+      "    let ${1:data} = ${1:data}.clone();",
+      "    spawn_local(async move {",
+      "        ${0}",
+      "    });",
+      "});"
+    ],
+    "description": "Fetch data in an effect"
   }
 }
