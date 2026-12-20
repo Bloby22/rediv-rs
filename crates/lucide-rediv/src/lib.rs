@@ -32,8 +32,9 @@
 //! follows the surrounding text colour unless [`IconProps::color`] or a CSS
 //! class overrides it.
 //!
-//! This crate ships a curated subset of [Lucide](https://lucide.dev) icons,
-//! not the full catalogue; see [`icons::ALL`] for what is included and
+//! This crate ships the complete [Lucide](https://lucide.dev) icon set
+//! (2,199 icons from lucide-static 1.94.0), generated into per-letter
+//! modules under [`icons`]; see [`icons::ALL`] for the full list and
 //! `NOTICE.md` for attribution.
 
 pub mod icon;
