@@ -1,0 +1,25 @@
+[package]
+name = "rediv-sass"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Sass (SCSS) compiler for Rediv: variables, mixins, modules and functions in Rust"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Bloby22/rediv-rs"
+keywords = ["sass", "scss", "css", "rediv", "compiler"]
+categories = ["gui", "wasm", "web-programming"]
+
+[features]
+default = ["rediv"]
+# Rediv integration: compile SCSS and inject it into the document.
+# Only available on wasm32, where the Rediv runtime exists; compilation
+# itself works on every target. Disable default features for build-time
+# compilation only.
+rediv = ["dep:rediv"]
+
+[dependencies]
+# Compressed output reuses the PostCSS minifier.
+rediv-postcss = { path = "../rediv-postcss", default-features = false }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+rediv = { path = "../..", optional = true }
