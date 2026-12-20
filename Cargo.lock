@@ -1914,6 +1914,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "rediv-animation"
+version = "0.1.0"
+dependencies = [
+ "rediv",
+]
+
+[[package]]
+name = "rediv-devtools"
+version = "0.1.0"
+dependencies = [
+ "rediv",
+]
+
+[[package]]
 name = "rediv-fetch"
 version = "0.1.0"
 dependencies = [
@@ -1963,6 +1977,20 @@ dependencies = [
 
 [[package]]
 name = "rediv-tailwind"
+version = "0.1.0"
+dependencies = [
+ "rediv",
+]
+
+[[package]]
+name = "rediv-testing"
+version = "0.1.0"
+dependencies = [
+ "rediv",
+]
+
+[[package]]
+name = "rediv-ui"
 version = "0.1.0"
 dependencies = [
  "rediv",
