@@ -2,6 +2,7 @@
 
 pub mod error;
 pub mod prelude;
+pub mod util;
 pub mod version;
 
 #[cfg(all(feature = "compiler", not(target_arch = "wasm32")))]
