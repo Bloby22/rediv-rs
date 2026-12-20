@@ -70,6 +70,39 @@ so it can be spotted at a glance.
   Natively it runs over a `Transport` trait (mock included); on wasm32
   it executes through the browser `fetch` API with abort timeouts.
 
+- New workspace crate `crates/rediv-ui` (0.1.0): UI components in pure
+  Rust — light/dark theme tokens with generated CSS custom properties and
+  a component stylesheet, buttons, badges, alerts, cards, avatars,
+  progress, form controls with accessible hint/error wiring, breadcrumbs,
+  tabs, accordions, pagination, tooltips, modals and a toast queue.
+  Every component builds a plain element spec that renders to escaped
+  HTML on any target; on wasm32 the same spec converts into a runtime
+  node with event handlers wired.
+- New workspace crate `crates/rediv-animation` (0.1.0): animation in
+  pure Rust — the standard easing families plus a cubic-bezier solver and
+  `steps()`, tweens with delay/repeat/yoyo over injected time, keyframes
+  with per-segment easing and generated `@keyframes` CSS, spring physics
+  with presets, parallel/sequential/staggered timelines, a
+  play/pause/seek player, FLIP and transform helpers, colour
+  interpolation and reduced-motion support. On wasm32 it injects
+  generated CSS and drives frames through the runtime scheduler.
+- New workspace crate `crates/rediv-testing` (0.1.0): Testing
+  Library-style utilities for virtual trees in pure Rust — queries by
+  role, label, text, placeholder and test id with accessible-name
+  resolution, user events (click, typing, change, submit) over a
+  re-rendering harness, matchers, deterministic snapshots with diffs,
+  fake timers and recording mocks. On wasm32, runtime nodes convert into
+  the same tree type; it tests tree logic natively, not a real browser.
+- New workspace crate `crates/rediv-devtools` (0.1.0): in-app developer
+  tools in pure Rust — a component-tree registry with duplicate/missing
+  key warnings, a render profiler with budgets and slowest-component
+  ranking, state snapshot history with diffs and time-travel inspection,
+  a leveled event log, performance marks/measures, network request
+  records, and text/JSON/HTML-overlay session reports, with a global
+  session that no-ops when disabled. On wasm32 it inspects runtime
+  nodes and renders an overlay node; it is instrumentation, not a
+  browser extension.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added
