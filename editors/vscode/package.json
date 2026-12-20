@@ -1,8 +1,8 @@
 {
   "name": "rediv-rsx",
   "displayName": "Rediv RSX",
-  "description": "Syntax highlighting, snippets, completions, and hovers for Rediv .rsx files \u2014 Rust components with JSX-like templates.",
-  "version": "0.2.0",
+  "description": "Syntax highlighting, IntelliSense completions, hovers, signature help, diagnostics and snippets for Rediv .rsx files \u2014 Rust components with JSX-like templates.",
+  "version": "0.3.0",
   "publisher": "rediv",
   "license": "MIT OR Apache-2.0",
   "icon": "icon.png",
@@ -30,6 +30,7 @@
   "categories": [
     "Programming Languages",
     "Snippets",
+    "Linters",
     "Other"
   ],
   "main": "./extension.js",
@@ -58,7 +59,11 @@
       {
         "language": "rsx",
         "scopeName": "source.rsx",
-        "path": "./syntaxes/rsx.tmLanguage.json"
+        "path": "./syntaxes/rsx.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.rust.rsx": "rust",
+          "meta.attribute.style.rsx": "css"
+        }
       }
     ],
     "snippets": [
@@ -73,6 +78,10 @@
         "title": "Rediv: Insert Component Skeleton"
       },
       {
+        "command": "rediv.wrapSelection",
+        "title": "Rediv: Wrap Selection in Tag"
+      },
+      {
         "command": "rediv.openReadme",
         "title": "Rediv: Open Extension README"
       }
@@ -83,9 +92,22 @@
           "command": "rediv.insertComponent",
           "when": "editorLangId == rsx",
           "group": "1_modification"
+        },
+        {
+          "command": "rediv.wrapSelection",
+          "when": "editorLangId == rsx && editorHasSelection",
+          "group": "1_modification"
         }
       ]
-    }
+    },
+    "keybindings": [
+      {
+        "command": "rediv.wrapSelection",
+        "key": "ctrl+shift+w",
+        "mac": "cmd+shift+w",
+        "when": "editorLangId == rsx && editorHasSelection"
+      }
+    ]
   },
   "galleryBanner": {
     "color": "#1f2430",
