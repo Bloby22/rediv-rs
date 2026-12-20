@@ -44,6 +44,32 @@ so it can be spotted at a glance.
   Compressed output reuses the rediv-postcss minifier; on wasm32,
   `install` injects the compiled CSS through the Rediv runtime.
 
+- New workspace crate `crates/rediv-router` (0.1.0): client-side routing
+  in pure Rust — static/`:param`/`/*wildcard` patterns with specificity
+  ordering, percent-decoding, query parsing, guards with redirects and
+  loop limits, URL building, an in-memory history with listeners, and
+  active-link matching. On wasm32, a `link` component, browser history
+  helpers and popstate listening through the Rediv runtime.
+- New workspace crate `crates/rediv-state` (0.1.0): reactive state in
+  pure Rust — `Atom` with subscribers, unsubscribe handles, equality
+  suppression and batched notifications; `Derived` values from one or
+  two sources; a reducer `Store` with selector subscriptions and
+  middleware; string persistence with a memory backend; and undo/redo
+  history. On wasm32, bridges into Rediv hook state and local storage.
+- New workspace crate `crates/rediv-form` (0.1.0): form state and
+  validation in pure Rust — named fields with touched/dirty/error
+  state, built-in and custom validators, cross-field rules, validate
+  modes, submit/reset, field arrays, typed parsing helpers and
+  urlencoded serialization/parsing. On wasm32, bound input, textarea,
+  select and checkbox nodes with accessible error wiring.
+- New workspace crate `crates/rediv-fetch` (0.1.0): fetch-style HTTP in
+  pure Rust — request builder with query encoding, headers, bodies and
+  auth helpers; its own JSON parser/serializer; retry policy with
+  backoff, jitter and `Retry-After`; interceptors; a TTL response cache
+  with stale-while-revalidate decisions; and a query state machine.
+  Natively it runs over a `Transport` trait (mock included); on wasm32
+  it executes through the browser `fetch` API with abort timeouts.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added
