@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "crates/lucide-rediv", "crates/rediv-tailwind"]
+members = [".", "crates/lucide-rediv", "crates/rediv-tailwind", "crates/rediv-postcss", "crates/rediv-sass"]
 default-members = ["."]
 exclude = ["examples/counter"]
 resolver = "3"
