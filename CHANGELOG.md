@@ -12,6 +12,13 @@ so it can be spotted at a glance.
 
 ### Added
 
+- New `rediv::util` module with small pure helpers that work on every
+  target: `classes` for conditional class names, `slugify` for URL
+  slugs, `escape_html` for safe interpolation into markup,
+  `truncate_chars` for shortening text by characters, `pluralize`
+  for singular/plural labels and `clamp` for keeping a number inside
+  a range. All six are re-exported from the prelude.
+
 - New workspace crate `crates/lucide-rediv`: Lucide SVG icons as static
   shape data, renderable as a Rediv component on wasm32
   (`icon(CHECK, IconProps::new().size(16))`) or as a plain SVG string on
