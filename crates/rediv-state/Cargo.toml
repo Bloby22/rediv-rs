@@ -1,0 +1,22 @@
+[package]
+name = "rediv-state"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Reactive state for Rediv: atoms, derived values, reducer stores, persistence and undo history in Rust"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Bloby22/rediv-rs"
+keywords = ["state", "reactive", "store", "atom", "rediv"]
+categories = ["gui", "wasm", "web-programming"]
+
+[features]
+default = ["rediv"]
+# Rediv integration: mirror atoms into a component's `State` so changes
+# re-render, and persist to browser localStorage/sessionStorage.
+# Only available on wasm32, where the Rediv runtime exists; atoms, derived
+# values, stores, persistence traits and history work on every target.
+# Disable default features for the pure state core only.
+rediv = ["dep:rediv"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+rediv = { path = "../..", optional = true }
