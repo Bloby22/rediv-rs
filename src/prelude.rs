@@ -1,6 +1,7 @@
 //! Commonly used public types and helpers.
 
 pub use crate::error::{Error, Result};
+pub use crate::util::{clamp, classes, escape_html, pluralize, slugify, truncate_chars};
 pub use crate::version::VERSION;
 
 #[cfg(all(feature = "compiler", not(target_arch = "wasm32")))]
