@@ -1,0 +1,53 @@
+[package]
+name = "rediv-sdk"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "The Rediv SDK: one crate that re-exports the runtime and every Rediv library behind feature flags"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Bloby22/rediv-rs"
+keywords = ["rediv", "sdk", "wasm", "ui", "rsx"]
+categories = ["gui", "wasm", "web-programming"]
+
+[features]
+default = ["app"]
+
+# Everything a typical application needs, without the test/dev-only crates.
+app = [
+    "core", "ui", "router", "state", "form", "fetch",
+    "icons", "tailwind", "animation",
+]
+
+# Absolutely everything in the workspace, including testing and devtools.
+full = [
+    "app", "postcss", "sass", "testing", "devtools",
+]
+
+core = ["dep:rediv"]
+ui = ["dep:rediv-ui"]
+router = ["dep:rediv-router"]
+state = ["dep:rediv-state"]
+form = ["dep:rediv-form"]
+fetch = ["dep:rediv-fetch"]
+icons = ["dep:lucide-rediv"]
+tailwind = ["dep:rediv-tailwind"]
+postcss = ["dep:rediv-postcss"]
+sass = ["dep:rediv-sass"]
+animation = ["dep:rediv-animation"]
+testing = ["dep:rediv-testing"]
+devtools = ["dep:rediv-devtools"]
+
+[dependencies]
+rediv = { path = "../..", optional = true }
+rediv-ui = { path = "../rediv-ui", optional = true }
+rediv-router = { path = "../rediv-router", optional = true }
+rediv-state = { path = "../rediv-state", optional = true }
+rediv-form = { path = "../rediv-form", optional = true }
+rediv-fetch = { path = "../rediv-fetch", optional = true }
+lucide-rediv = { path = "../lucide-rediv", optional = true }
+rediv-tailwind = { path = "../rediv-tailwind", optional = true }
+rediv-postcss = { path = "../rediv-postcss", optional = true }
+rediv-sass = { path = "../rediv-sass", optional = true }
+rediv-animation = { path = "../rediv-animation", optional = true }
+rediv-testing = { path = "../rediv-testing", optional = true }
+rediv-devtools = { path = "../rediv-devtools", optional = true }
