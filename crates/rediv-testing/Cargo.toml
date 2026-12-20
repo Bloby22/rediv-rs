@@ -1,0 +1,19 @@
+[package]
+name = "rediv-testing"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Testing utilities for Rediv: virtual tree queries, snapshots, events and fake timers in Rust"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Bloby22/rediv-rs"
+keywords = ["testing", "ui", "wasm", "rediv"]
+categories = ["gui", "wasm", "web-programming"]
+
+[features]
+default = ["rediv"]
+# Rediv integration, only available on wasm32 where the runtime exists.
+# Disable default features for the pure core on any target.
+rediv = ["dep:rediv"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+rediv = { path = "../..", optional = true }
