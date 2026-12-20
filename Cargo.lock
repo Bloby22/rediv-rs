@@ -1914,6 +1914,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "rediv-postcss"
+version = "0.1.0"
+dependencies = [
+ "rediv",
+]
+
+[[package]]
+name = "rediv-sass"
+version = "0.1.0"
+dependencies = [
+ "rediv",
+ "rediv-postcss",
+]
+
+[[package]]
 name = "rediv-tailwind"
 version = "0.1.0"
 dependencies = [
