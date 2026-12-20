@@ -503,7 +503,7 @@ crates/
   rediv-testing/   Testing utilities: queries, user events, snapshots, fake timers (see its README)
   rediv-devtools/  Developer tools: tree inspector, render profiler, logs, reports (see its README)
   rediv-sdk/       The Rediv SDK: one crate re-exporting every library behind feature flags
-examples/     Runnable examples (start with examples/counter)
+examples/     Runnable examples (counter, portfolio)
 editors/      Editor support (VS Code extension sources)
 templates/    Project templates used by `rediv init` (web, tauri)
 benches/      Reserved benchmark entry points (parser, diff)
