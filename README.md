@@ -4,7 +4,7 @@
 
 # rediv-rs
 
-**Write web and desktop interfaces in Rust, with JSX-like `.rsx` templates.**
+**A small SDK for building web and desktop interfaces in Rust — one `rediv-sdk` dependency behind feature flags, with JSX-like `.rsx` templates, the `rediv` CLI and VS Code support.**
 
 [![Rust](https://img.shields.io/badge/Rust-1.85%2B-orange?logo=rust)](https://www.rust-lang.org/)
 [![Edition](https://img.shields.io/badge/edition-2024-blue)](https://doc.rust-lang.org/edition-guide/)
