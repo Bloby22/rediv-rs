@@ -489,6 +489,8 @@ src/
     server/     dev server, live reload, SPA fallback, error overlay
   tauri/      Tauri integration from the webview (WASM)
   desktop/    Native desktop support
+crates/
+  lucide-rediv/  Lucide-style SVG icons as Rediv components (see its README)
 examples/     Runnable examples (start with examples/counter)
 editors/      Editor support (VS Code extension sources)
 templates/    Project templates used by `rediv init` (web, tauri)
