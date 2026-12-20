@@ -1,7 +1,7 @@
 [workspace]
 members = [".", "crates/lucide-rediv", "crates/rediv-tailwind", "crates/rediv-postcss", "crates/rediv-sass", "crates/rediv-router", "crates/rediv-state", "crates/rediv-form", "crates/rediv-fetch", "crates/rediv-ui", "crates/rediv-animation", "crates/rediv-testing", "crates/rediv-devtools", "crates/rediv-sdk"]
 default-members = ["."]
-exclude = ["examples/counter"]
+exclude = ["examples/counter", "examples/portfolio"]
 resolver = "3"
 
 [package]
