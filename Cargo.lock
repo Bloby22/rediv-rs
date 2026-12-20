@@ -1969,6 +1969,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "rediv-sdk"
+version = "0.1.0"
+dependencies = [
+ "lucide-rediv",
+ "rediv",
+ "rediv-animation",
+ "rediv-devtools",
+ "rediv-fetch",
+ "rediv-form",
+ "rediv-postcss",
+ "rediv-router",
+ "rediv-sass",
+ "rediv-state",
+ "rediv-tailwind",
+ "rediv-testing",
+ "rediv-ui",
+]
+
+[[package]]
 name = "rediv-state"
 version = "0.1.0"
 dependencies = [
