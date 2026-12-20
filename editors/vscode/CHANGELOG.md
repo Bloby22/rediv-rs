@@ -2,6 +2,31 @@
 
 All notable changes to the Rediv RSX VS Code extension are documented here.
 
+## 0.3.0
+
+- IntelliSense: all HTML elements with documentation, void-element
+  handling, innermost-tag closing suggestions and fragment completion.
+- Component completions discovered from `#[component]` functions in the
+  current file and across the workspace, with props pre-filled.
+- Attribute completions filtered per element, plus global, ARIA, `data-*`,
+  event-handler and `bind:` attributes; attributes already present are
+  skipped.
+- Enumerated attribute-value completions (`type`, `method`, `target`,
+  `role`, `aria-live`, `loading`, `autocomplete`, and more).
+- Runtime-helper, Rust keyword, type and macro completions inside
+  expressions, `State` method completions after a dot, hover signatures
+  and signature help — with signatures corrected to the real runtime API.
+- Go to definition for components, document outline, tag folding,
+  diagnostics for mismatched/unclosed/void/duplicate markup with a
+  closing-tag quick fix, and a Wrap Selection in Tag command.
+- Grammar: doc comments, raw/byte strings, char literals, lifetimes,
+  macros, attributes, paths, properties, closure parameters, format
+  placeholders, HTML entities, fragments, spread/boolean attributes,
+  `aria-`/`data-` highlighting and embedded CSS in `style="..."`.
+- 14 new snippets (table, select, nav, card, match, async state,
+  checkbox, image, details, dialog, router link, empty-state list,
+  mount, effect fetch); 30 snippets in total.
+
 ## 0.2.0
 
 - New orange hammer-and-wrench icon.
