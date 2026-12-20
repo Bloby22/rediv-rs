@@ -1,0 +1,15 @@
+[package]
+name = "rediv-portfolio"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Michal's portfolio built with the Rediv SDK"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+rediv-sdk = { path = "../../crates/rediv-sdk" }
+wasm-bindgen = "0.2"
+
+[workspace]
