@@ -1,0 +1,21 @@
+[package]
+name = "rediv-postcss"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "PostCSS-style CSS processing for Rediv: parser, plugin pipeline and built-in transforms in Rust"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Bloby22/rediv-rs"
+keywords = ["postcss", "css", "rediv", "autoprefixer", "nesting"]
+categories = ["gui", "wasm", "web-programming"]
+
+[features]
+default = ["rediv"]
+# Rediv integration: process CSS and inject it into the document.
+# Only available on wasm32, where the Rediv runtime exists; parsing and
+# every transform work on every target. Disable default features for
+# build-time CSS processing only.
+rediv = ["dep:rediv"]
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+rediv = { path = "../..", optional = true }
