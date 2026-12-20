@@ -16,7 +16,7 @@ fn every_icon_is_listed_once_with_a_kebab_case_name_and_shapes() {
         );
         assert!(!icon.shapes().is_empty(), "{} has no shapes", icon.name());
     }
-    assert!(icons::ALL.len() >= 50, "the set should stay useful");
+    assert_eq!(icons::ALL.len(), 2199, "the full Lucide set ships");
 }
 
 #[test]
