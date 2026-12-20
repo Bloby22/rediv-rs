@@ -27,10 +27,11 @@ impl SourceMap {
     }
 
     pub fn to_json(&self, source: &str, generated: &str) -> String {
-        let mut s = format!(
-            "{{\"version\":1,\"source\":{:?},\"generated\":{:?},\"lines\":[",
-            source, generated
-        );
+        let mut s = String::from("{\"version\":1,\"source\":");
+        push_json_string(&mut s, source);
+        s.push_str(",\"generated\":");
+        push_json_string(&mut s, generated);
+        s.push_str(",\"lines\":[");
         for (i, e) in self.entries.iter().enumerate() {
             if i > 0 {
                 s.push(',');
@@ -40,4 +41,29 @@ impl SourceMap {
         s.push_str("]}");
         s
     }
+}
+
+/// Appends `value` as a JSON string literal, including the quotes.
+///
+/// Rust's `{:?}` debug formatting is not a substitute: it escapes control
+/// characters as `\u{1}`, which JSON parsers reject. JSON requires the
+/// `\u0001` form, so the escaping is spelled out here.
+fn push_json_string(out: &mut String, value: &str) {
+    out.push('"');
+    for c in value.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            '\u{8}' => out.push_str("\\b"),
+            '\u{c}' => out.push_str("\\f"),
+            c if (c as u32) < 0x20 => {
+                out.push_str(&format!("\\u{:04x}", c as u32));
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
 }
