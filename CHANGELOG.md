@@ -12,11 +12,23 @@ so it can be spotted at a glance.
 
 ### Added
 
-- New workspace crate `crates/lucide-rediv` (0.1.0): 59 Lucide-style SVG
-  icons as static shape data, renderable as a Rediv component on wasm32
+- New workspace crate `crates/lucide-rediv`: Lucide SVG icons as static
+  shape data, renderable as a Rediv component on wasm32
   (`icon(CHECK, IconProps::new().size(16))`) or as a plain SVG string on
   any target, with size, stroke width, colour, class and accessible-title
   props, name lookup with aliases, and ISC attribution for the icon shapes.
+  Version 0.2.0 ships the complete official Lucide set — all 2,199 icons
+  from lucide-static 1.94.0, generated into per-letter modules with no
+  custom SVG — and extends `Shape` with ellipses, filled circles and
+  separate rect corner radii. The earlier category modules remain as
+  re-exports.
+- New workspace crate `crates/rediv-tailwind` (0.1.0): Tailwind-style
+  utility classes in pure Rust. `Classes`/`cx!` build class strings with
+  tailwind-merge-style conflict resolution; `generate` turns used classes
+  into a stylesheet with the Tailwind v4 palette, spacing and breakpoints,
+  stacked variants, opacity modifiers and arbitrary values, reporting
+  unknown classes instead of dropping them. On wasm32, `install` injects
+  the generated CSS through the Rediv runtime.
 
 ## [0.2.0] - 2026-12-20
 
