@@ -10,6 +10,14 @@ so it can be spotted at a glance.
 
 ## [Unreleased]
 
+### Added
+
+- New workspace crate `crates/lucide-rediv` (0.1.0): 59 Lucide-style SVG
+  icons as static shape data, renderable as a Rediv component on wasm32
+  (`icon(CHECK, IconProps::new().size(16))`) or as a plain SVG string on
+  any target, with size, stroke width, colour, class and accessible-title
+  props, name lookup with aliases, and ISC attribution for the icon shapes.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added
