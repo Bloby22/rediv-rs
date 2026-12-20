@@ -1,5 +1,5 @@
 [workspace]
-members = [".", "crates/lucide-rediv", "crates/rediv-tailwind", "crates/rediv-postcss", "crates/rediv-sass", "crates/rediv-router", "crates/rediv-state", "crates/rediv-form", "crates/rediv-fetch", "crates/rediv-ui", "crates/rediv-animation", "crates/rediv-testing", "crates/rediv-devtools"]
+members = [".", "crates/lucide-rediv", "crates/rediv-tailwind", "crates/rediv-postcss", "crates/rediv-sass", "crates/rediv-router", "crates/rediv-state", "crates/rediv-form", "crates/rediv-fetch", "crates/rediv-ui", "crates/rediv-animation", "crates/rediv-testing", "crates/rediv-devtools", "crates/rediv-sdk"]
 default-members = ["."]
 exclude = ["examples/counter"]
 resolver = "3"
