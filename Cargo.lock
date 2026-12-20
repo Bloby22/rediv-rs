@@ -1914,10 +1914,36 @@ dependencies = [
 ]
 
 [[package]]
+name = "rediv-fetch"
+version = "0.1.0"
+dependencies = [
+ "js-sys",
+ "rediv",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+]
+
+[[package]]
+name = "rediv-form"
+version = "0.1.0"
+dependencies = [
+ "rediv",
+]
+
+[[package]]
 name = "rediv-postcss"
 version = "0.1.0"
 dependencies = [
  "rediv",
+]
+
+[[package]]
+name = "rediv-router"
+version = "0.1.0"
+dependencies = [
+ "js-sys",
+ "rediv",
+ "wasm-bindgen",
 ]
 
 [[package]]
@@ -1926,6 +1952,13 @@ version = "0.1.0"
 dependencies = [
  "rediv",
  "rediv-postcss",
+]
+
+[[package]]
+name = "rediv-state"
+version = "0.1.0"
+dependencies = [
+ "rediv",
 ]
 
 [[package]]
