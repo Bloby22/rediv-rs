@@ -10,6 +10,8 @@ so it can be spotted at a glance.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-20
+
 ### Added
 
 - Expanded root documentation: a full README with quick start, feature-flag
@@ -33,6 +35,7 @@ so it can be spotted at a glance.
   and `Cargo.lock`, `.editorconfig`, `.gitignore`, `rust-toolchain.toml`,
   dual MIT/Apache-2.0 licenses, and the `benches/`, `editors/`, `examples/`
   and `templates/` trees.
+- VS Code extension 0.3.0: expanded IntelliSense (112 HTML tags, workspace components, attribute values, hover, signature help, go-to-definition, diagnostics with quick fix) and richer `.rsx` syntax highlighting.
 - CLI module sources under `src/cli/` (`commands/`, `pipeline/`, `server/`)
   and the counter example and VS Code extension sources.
 
