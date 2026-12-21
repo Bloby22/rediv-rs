@@ -322,7 +322,7 @@
         },
         {
           "name": "meta.tag.rsx",
-          "begin": "(</?)([A-Z][A-Za-z0-9:_-]*)",
+          "begin": "(</)([A-Z][A-Za-z0-9:_-]*)",
           "beginCaptures": {
             "1": {
               "name": "punctuation.definition.tag.rsx"
@@ -351,7 +351,65 @@
         },
         {
           "name": "meta.tag.rsx",
-          "begin": "(</?)([a-z][A-Za-z0-9:_-]*)",
+          "begin": "(?<![A-Za-z0-9_:])(<)([A-Z][A-Za-z0-9:_-]*)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.rsx"
+            },
+            "2": {
+              "name": "entity.name.type.component.rsx"
+            }
+          },
+          "end": "(/?>)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.rsx"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#expressions"
+            },
+            {
+              "include": "#strings"
+            }
+          ]
+        },
+        {
+          "name": "meta.tag.rsx",
+          "begin": "(</)([a-z][A-Za-z0-9:_-]*)",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.rsx"
+            },
+            "2": {
+              "name": "entity.name.tag.rsx"
+            }
+          },
+          "end": "(/?>)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.rsx"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#attributes"
+            },
+            {
+              "include": "#expressions"
+            },
+            {
+              "include": "#strings"
+            }
+          ]
+        },
+        {
+          "name": "meta.tag.rsx",
+          "begin": "(?<![A-Za-z0-9_:])(<)([a-z][A-Za-z0-9:_-]*)",
           "beginCaptures": {
             "1": {
               "name": "punctuation.definition.tag.rsx"
