@@ -10,6 +10,46 @@ so it can be spotted at a glance.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
+### Added
+
+- The full Rediv SDK is versioned together at 0.3.0: the runtime, CLI and
+  every workspace crate (`rediv-sdk`, UI, router, state, forms, fetch,
+  icons, Tailwind, PostCSS, Sass, animation, testing and devtools).
+- VJ Scut portfolio example under `examples/vj-scut`, built with the SDK
+  crates, Lucide icons and generated Tailwind/animation CSS.
+- VS Code extension 0.3.2: `Vec<Element>` generics and `->` return types
+  are no longer reported as unclosed tags, with regression tests.
+
+- `rediv build [path]` is now a complete bundle command: release by
+  default with `--debug`, `--out-dir`/`-o`, `--package`, `--features`,
+  `--wasm-opt` and `--no-clean`; the exact Cargo `.wasm` artifact is
+  read from Cargo's JSON messages (workspaces and `CARGO_TARGET_DIR`
+  work, dependency cdylibs are not mistaken for the app), output goes
+  to `dist/pkg/` with the project `index.html` shell preserved and
+  pointed at the bundle, `public/` assets are copied, and the result
+  is staged so a failed build keeps the previous `dist/`. The command
+  reports output files and sizes, refuses output directories that
+  would replace sources, and `out_dir` can be set in `rediv.toml`.
+  This also fixes the generated `index.html`, which previously loaded
+  a `/main.js` the build never produced. `rediv dev` rebuilds now use
+  the debug profile.
+
+- CLI commands and live server: `rediv serve [directory]` (live server
+  without a build, reloads on file change), `rediv preview [directory]`
+  (serve a finished build as-is, `--watch` adds reload), `rediv help
+  [command]` and `rediv version`, plus `new`/`start` aliases for
+  `init`/`dev`. Server commands take `--host`, `--port`/`-p`, `--open`
+  and `--no-reload` (`dev` also `--no-build`); host/port defaults can be
+  set in `rediv.toml`. `rediv dev` now watches project sources, rebuilds
+  on change and live-reloads the browser through an injected client and
+  a server-sent-events stream (`/__rediv/livereload`); a failed rebuild
+  shows an error overlay instead of reloading. The server is
+  multi-threaded, refuses path traversal, returns real 404s for missing
+  assets while keeping SPA fallback for extensionless routes, and sends
+  `Cache-Control: no-store`.
+
 - Portfolio example under `examples/portfolio`, built with the Rediv SDK.
 
 ### Added
@@ -168,7 +208,7 @@ so it can be spotted at a glance.
   of patching, and the integration-test and benchmark files are empty
   entry points. Earlier wording overstated each of these.
 - Repository URL in `Cargo.toml` now points at
-  `https://github.com/Bloby22/rediv-rs`.
+  `https://github.com/rediv-rs/rediv-rs`.
 - The counter example and editor READMEs document build, serve and
   troubleshooting steps instead of assuming prior knowledge.
 
@@ -254,5 +294,7 @@ For the maintainer cutting a release:
    plainly what is still incomplete — especially compiler, patching and
    test coverage — so the release page does not overclaim.
 
-[Unreleased]: https://github.com/Bloby22/rediv-rs/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/Bloby22/rediv-rs/releases/tag/v0.1.0
+[Unreleased]: https://github.com/rediv-rs/rediv-rs/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/rediv-rs/rediv-rs/releases/tag/v0.3.0
+[0.2.0]: https://github.com/rediv-rs/rediv-rs/releases/tag/v0.2.0
+[0.1.0]: https://github.com/rediv-rs/rediv-rs/releases/tag/v0.1.0
