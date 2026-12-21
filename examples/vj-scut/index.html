@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#070807" />
+    <meta
+      name="description"
+      content="VJ Scut — audio engineer from Brno, Czech Republic, specializing in mixing and mastering. Credits: JaeBae, tspyummy."
+    />
+    <meta property="og:title" content="VJ Scut — Mixing &amp; Mastering" />
+    <meta
+      property="og:description"
+      content="Audio engineer from Brno, Czech Republic, specializing in mixing and mastering."
+    />
+    <meta property="og:type" content="website" />
+    <title>VJ Scut — Mixing &amp; Mastering · Brno</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #070807;
+        --panel: #101210;
+        --panel-2: #151815;
+        --line: #262b26;
+        --text: #f4f6f0;
+        --muted: #a7aea3;
+        --lime: #c8ff2e;
+        --lime-dark: #141a05;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(60rem 30rem at 85% -10%, rgba(200, 255, 46, 0.14), transparent 60%),
+          radial-gradient(50rem 26rem at -10% 30%, rgba(200, 255, 46, 0.07), transparent 60%),
+          var(--bg);
+      }
+      ::selection { background: var(--lime); color: var(--lime-dark); }
+      a { color: inherit; }
+      .page { width: min(72rem, calc(100vw - 2.5rem)); margin: 0 auto; padding-bottom: 4rem; }
+
+      .nav {
+        position: sticky; top: 0; z-index: 10;
+        padding: 1.1rem 0;
+        backdrop-filter: blur(14px);
+        background: rgba(7, 8, 7, 0.72);
+        border-bottom: 1px solid var(--line);
+      }
+      .logo {
+        display: inline-flex; align-items: center; gap: 0.55rem;
+        font-weight: 900; letter-spacing: 0.14em; text-decoration: none;
+      }
+      .logo svg { color: var(--lime); }
+      .nav-links a { color: var(--muted); text-decoration: none; font-weight: 600; }
+      .nav-links a:hover { color: var(--text); }
+      .nav-links .nav-cta {
+        color: var(--lime-dark); background: var(--lime);
+        padding: 0.5rem 1rem; border-radius: 999px;
+      }
+      .nav-links .nav-cta:hover { color: var(--lime-dark); filter: brightness(1.08); }
+
+      .hero { padding: clamp(3rem, 9vw, 6.5rem) 0 3rem; animation: vj-rise 0.7s ease-out both; }
+      .eyebrow {
+        color: var(--lime); font-weight: 800; letter-spacing: 0.16em;
+        text-transform: uppercase; font-size: 0.8rem; margin: 0 0 1rem;
+      }
+      h1 {
+        font-size: clamp(4.2rem, 15vw, 11rem);
+        line-height: 0.88; letter-spacing: -0.02em;
+        margin: 0 0 1.5rem; font-weight: 950;
+      }
+      h1 .outline {
+        color: transparent;
+        -webkit-text-stroke: 2px var(--lime);
+      }
+      .lead { font-size: clamp(1.1rem, 2.4vw, 1.4rem); color: var(--muted); max-width: 44rem; line-height: 1.55; }
+      .hero-actions { margin-top: 2rem; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 0.55rem;
+        padding: 0.85rem 1.5rem; border-radius: 999px;
+        font-weight: 800; text-decoration: none;
+        transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
+      }
+      .btn:hover { transform: translateY(-2px); }
+      .btn-primary { background: var(--lime); color: var(--lime-dark); }
+      .btn-primary:hover { filter: brightness(1.08); }
+      .btn-ghost { border: 1px solid var(--line); color: var(--text); background: rgba(255, 255, 255, 0.02); }
+      .btn-ghost:hover { border-color: var(--lime); }
+
+      .waveform {
+        display: flex; align-items: center; gap: 5px;
+        height: 7rem; margin: 3rem 0 1.5rem;
+      }
+      .eq-bar {
+        flex: 1; min-width: 3px; border-radius: 999px;
+        background: linear-gradient(180deg, var(--lime), rgba(200, 255, 46, 0.25));
+        transform-origin: center;
+        animation: vj-eq 1.6s ease-in-out infinite;
+      }
+      .hero-stats { color: var(--muted); border-top: 1px solid var(--line); padding-top: 1.25rem; }
+      .hero-stats strong { color: var(--text); margin-right: 0.4rem; }
+
+      .marquee {
+        overflow: hidden; border-block: 1px solid var(--line);
+        padding: 0.9rem 0; margin: 1rem 0 0;
+        mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+      }
+      .marquee-track {
+        display: flex; width: max-content; white-space: nowrap;
+        font-weight: 900; letter-spacing: 0.18em; text-transform: uppercase;
+        color: var(--muted); animation: vj-marquee 22s linear infinite;
+      }
+
+      .section { padding: clamp(3rem, 7vw, 5rem) 0 0; }
+      .section h2, .footer h2 {
+        font-size: clamp(2.2rem, 6vw, 3.8rem);
+        line-height: 1; letter-spacing: -0.02em; margin: 0 0 1.75rem; font-weight: 900;
+      }
+      .section-head { margin-bottom: 0.5rem; }
+      .section-head h2 { margin-bottom: 1rem; }
+      .filters { margin-bottom: 1rem; }
+      .filter {
+        background: var(--panel); color: var(--muted);
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 0.55rem 1.1rem; font: inherit; font-weight: 700; cursor: pointer;
+        transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      }
+      .filter:hover { color: var(--text); border-color: var(--lime); }
+      .filter.is-active { background: var(--lime); color: var(--lime-dark); border-color: var(--lime); }
+
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+      .card {
+        background: linear-gradient(180deg, var(--panel-2), var(--panel));
+        border: 1px solid var(--line); border-radius: 1.4rem;
+        padding: 1.6rem;
+        transition: transform 0.18s ease, border-color 0.18s ease;
+      }
+      .card:hover { transform: translateY(-4px); border-color: rgba(200, 255, 46, 0.55); }
+      .card h3 { font-size: 1.7rem; margin: 1rem 0 0.4rem; letter-spacing: -0.01em; }
+      .card p { color: var(--muted); line-height: 1.6; margin: 0; }
+      .platform-chip, .stat-chip {
+        display: inline-flex; align-items: center; gap: 0.4rem;
+        border: 1px solid var(--line); border-radius: 999px;
+        padding: 0.3rem 0.8rem; font-size: 0.8rem; font-weight: 800;
+        letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+      }
+      .platform-chip svg { color: var(--lime); }
+      .stat-chip { color: var(--lime); border-color: rgba(200, 255, 46, 0.4); }
+      .card-link {
+        display: inline-flex; align-items: center; gap: 0.35rem;
+        margin-top: 1.4rem; font-weight: 850; color: var(--lime); text-decoration: none;
+      }
+      .card-link:hover { text-decoration: underline; }
+      .icon-badge {
+        display: inline-flex; padding: 0.8rem; border-radius: 1rem;
+        background: rgba(200, 255, 46, 0.12); color: var(--lime);
+      }
+
+      .process { list-style: none; padding: 0; margin: 1rem 0 0; }
+      .process li {
+        border: 1px solid var(--line); border-radius: 1.4rem;
+        padding: 1.4rem; background: rgba(255, 255, 255, 0.015);
+      }
+      .process span { color: var(--lime); font-weight: 900; letter-spacing: 0.14em; }
+      .process strong { display: block; font-size: 1.15rem; margin: 0.5rem 0 0.35rem; }
+      .process p { color: var(--muted); line-height: 1.55; margin: 0; }
+
+      .about-grid { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+      .footer {
+        margin-top: clamp(3.5rem, 8vw, 6rem);
+        border-top: 1px solid var(--line); padding-top: 3rem;
+        text-align: left;
+      }
+      .footer-note { color: var(--muted); margin-top: 2rem; line-height: 1.6; max-width: 44rem; }
+
+      @media (max-width: 40rem) {
+        .nav-links a:not(.nav-cta) { display: none; }
+        .waveform { height: 4.5rem; gap: 3px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .eq-bar, .marquee-track, .hero { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>VJ Scut — mixing and mastering, Brno. Enable JavaScript, or open Spotify directly.</noscript>
+    <script type="module">
+      import init from "./pkg/vj_scut_portfolio.js";
+      await init();
+    </script>
+  </body>
+</html>
