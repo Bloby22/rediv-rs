@@ -1,11 +1,11 @@
 [package]
 name = "rediv-postcss"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 description = "PostCSS-style CSS processing for Rediv: parser, plugin pipeline and built-in transforms in Rust"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/Bloby22/rediv-rs"
+repository = "https://github.com/rediv-rs/rediv-rs"
 keywords = ["postcss", "css", "rediv", "autoprefixer", "nesting"]
 categories = ["gui", "wasm", "web-programming"]
 
