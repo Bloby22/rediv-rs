@@ -4,16 +4,25 @@ use std::path::Path;
 
 use crate::error::Result;
 
-pub fn generate(_wasm_path: &Path, _output_dir: &Path) -> Result<()> {
-    std::fs::create_dir_all(_output_dir)?;
-    let status = std::process::Command::new("wasm-bindgen")
-        .arg(_wasm_path)
+pub fn generate(wasm_path: &Path, output_dir: &Path, out_name: &str) -> Result<()> {
+    std::fs::create_dir_all(output_dir)?;
+    let output = std::process::Command::new("wasm-bindgen")
+        .arg(wasm_path)
         .args(["--target", "web", "--out-dir"])
-        .arg(_output_dir)
-        .status()?;
-    if status.success() {
+        .arg(output_dir)
+        .args(["--out-name", out_name])
+        .output()?;
+    if output.status.success() {
         Ok(())
     } else {
-        Err(crate::error::Error::new("wasm-bindgen failed"))
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        Err(crate::error::Error::new(format!(
+            "wasm-bindgen failed{}",
+            if stderr.trim().is_empty() {
+                String::new()
+            } else {
+                format!(":\n{}", stderr.trim())
+            }
+        )))
     }
 }
