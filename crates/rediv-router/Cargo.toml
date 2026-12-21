@@ -1,11 +1,11 @@
 [package]
 name = "rediv-router"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Client-side routing for Rediv: route patterns, guards, history and links in Rust"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/Bloby22/rediv-rs"
+repository = "https://github.com/rediv-rs/rediv-rs"
 keywords = ["router", "routing", "rediv", "wasm", "ui"]
 categories = ["gui", "wasm", "web-programming"]
 
