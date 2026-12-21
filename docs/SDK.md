@@ -145,7 +145,7 @@ instrumentation, not a browser extension.
 
 ### Editor support — VS Code extension
 
-`editors/vscode` ships the **Rediv RSX** extension (0.3.0):
+`editors/vscode` ships the **Rediv RSX** extension (0.3.2):
 highlighting for `.rsx` (embedded Rust and CSS included), IntelliSense
 for all HTML tags, attributes, ARIA, events and your own
 `#[component]` functions, hover signatures, go-to-definition, outline,
@@ -153,7 +153,7 @@ folding, diagnostics with quick fixes, and 30 snippets. Install from
 the release VSIX:
 
 ```sh
-code --install-extension rediv-rsx-0.3.0.vsix
+code --install-extension rediv-rsx-0.3.2.vsix
 ```
 
 ## Checking what is compiled in
