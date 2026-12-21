@@ -33,7 +33,7 @@ stable toolchain with the WebAssembly target in `rust-toolchain.toml`, so
 rustup will install what is needed on first use.
 
 ```sh
-git clone https://github.com/Bloby22/rediv-rs.git
+git clone https://github.com/rediv-rs/rediv-rs.git
 cd rediv-rs
 rustup target add wasm32-unknown-unknown
 ```
