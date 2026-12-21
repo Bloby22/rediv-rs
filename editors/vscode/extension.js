@@ -481,18 +481,217 @@ async function workspaceComponents(document) {
   return components;
 }
 
-// Stack of currently open (non-void) tags before `offset`, innermost last.
+// A `<Name ...>` match is not always markup. In the Rust parts of an
+// .rsx file the same shape is a generic argument list (`Vec<Element>`),
+// `HashMap<String, Element>`, `foo::<Element>()`, `fn render<T: Clone>()`)
+// or a comparison (`a <b && c> d`). Treating those as tags reported every
+// `Vec<Element>` as "Tag <Element> is never closed", so decide from the
+// context around the match instead of the shape alone.
+//
+// The tag itself also has to be scanned, not regex-matched: a `>` inside a
+// braced attribute expression does not end the tag. That covers the arrow
+// in a render prop (`render={|props| -> Element { ... }}`), comparisons
+// (`data-ok={a > b}`) and generics (`items={Vec::<Element>::new()}`),
+// all of which used to truncate the tag at the first `>` and then report
+// the real closing tag as unmatched.
+
+// Length of the Rust char literal starting at `index`, or 0 when the
+// quote starts a lifetime instead (`'static`, `'a`).
+function charLiteralLength(text, index) {
+  const match = /^'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.)|[^\\'])'/
+    .exec(text.slice(index, index + 16));
+  return match ? match[0].length : 0;
+}
+
+// Index just past the string, char literal or comment starting at
+// `index`, or -1 when none starts there. Lifetimes are not strings.
+function skipQuotedOrComment(text, index) {
+  const character = text[index];
+  if (character === "\"" || (character === "r" && /^r#*"/.test(text.slice(index, index + 8)))) {
+    const raw = /^r(#+)"/.exec(text.slice(index, index + 8));
+    if (raw) {
+      const end = text.indexOf(`"${raw[1]}`, index + raw[0].length);
+      return end === -1 ? text.length : end + raw[1].length + 1;
+    }
+    let i = index + 1;
+    while (i < text.length) {
+      if (text[i] === "\\") i += 2;
+      else if (text[i] === "\"") return i + 1;
+      else i += 1;
+    }
+    return text.length;
+  }
+  if (character === "'") {
+    const length = charLiteralLength(text, index);
+    return length ? index + length : -1;
+  }
+  if (character === "/" && text[index + 1] === "/") {
+    const end = text.indexOf("\n", index);
+    return end === -1 ? text.length : end;
+  }
+  if (character === "/" && text[index + 1] === "*") {
+    let depth = 1;
+    let i = index + 2;
+    while (i < text.length && depth > 0) {
+      if (text[i] === "/" && text[i + 1] === "*") { depth += 1; i += 2; }
+      else if (text[i] === "*" && text[i + 1] === "/") { depth -= 1; i += 2; }
+      else i += 1;
+    }
+    return i;
+  }
+  return -1;
+}
+
+// Every `<Name ...>` candidate in `text`, with the closing `>` found by
+// scanning past quoted strings and balanced `{...}` attribute
+// expressions, so `->`, `>=` and generic `>` inside braces never end a
+// tag early. Candidates inside an attribute expression (nested markup in
+// a render prop) belong to that expression and are not reported twice.
+function scanTags(text) {
+  const tags = [];
+  const pattern = /<(\/?)([A-Za-z][\w:-]*)/g;
+  let match;
+  while ((match = pattern.exec(text)) !== null) {
+    const [, closing, name] = match;
+    const attrsStart = match.index + match[0].length;
+    const end = tagEndIndex(text, attrsStart);
+    if (end === -1) {
+      // Unterminated candidate (`<div` while typing, or a comparison
+      // whose `>` never comes): move past the `<` and keep looking.
+      pattern.lastIndex = match.index + 1;
+      continue;
+    }
+    const selfClosing = text[end - 1] === "/";
+    tags.push({
+      index: match.index,
+      whole: text.slice(match.index, end + 1),
+      closing: Boolean(closing),
+      name,
+      attrs: text.slice(attrsStart, selfClosing ? end - 1 : end),
+      selfClosing,
+    });
+    pattern.lastIndex = end + 1;
+  }
+  return tags;
+}
+
+// Index of the `>` that ends the tag whose attributes start at
+// `attrsStart`, or -1 when the tag is not closed yet. A `>` inside a
+// braced expression (`->`, `>=`, generics) or a string does not count.
+function tagEndIndex(text, attrsStart) {
+  let i = attrsStart;
+  let braceDepth = 0;
+  while (i < text.length) {
+    const skipped = skipQuotedOrComment(text, i);
+    if (skipped !== -1) { i = skipped; continue; }
+    const character = text[i];
+    if (character === "{") braceDepth += 1;
+    else if (character === "}") braceDepth = Math.max(0, braceDepth - 1);
+    else if (character === ">" && braceDepth === 0) return i;
+    else if (character === "<" && braceDepth === 0 && i > attrsStart) return -1;
+    i += 1;
+  }
+  return -1;
+}
+
+// Index of the `<` of the tag the cursor is still inside, or -1. The
+// arrow in `fn f() -> Element` and in a render prop, generic brackets
+// and comparisons must not look like a tag opening or closing here.
+function openTagIndex(prefix) {
+  for (let open = prefix.lastIndexOf("<"); open !== -1;
+       open = open === 0 ? -1 : prefix.lastIndexOf("<", open - 1)) {
+    const rest = prefix.slice(open + 1);
+    const name = /^\/?([A-Za-z][\w:-]*)?/.exec(rest);
+    if (!name || (rest && !/^[\/?A-Za-z]/.test(rest))) continue;
+    const before = prefix.slice(0, open);
+    // Generic argument list, not markup: `Vec<El`, `collect::<Vec<El`.
+    if (before.endsWith("::")) continue;
+    const previous = before.match(/([A-Za-z_]\w*)$/);
+    if (previous && /^[A-Z]/.test(previous[1])) continue;
+    const attrsStart = open + 1 + name[0].length;
+    if (tagEndIndex(prefix, attrsStart) === -1) return open;
+  }
+  return -1;
+}
+
+// Attribute list with every quoted string and balanced `{...}`
+// expression collapsed, so what is left can be checked for shape.
+function bareAttributes(attrs) {
+  let bare = "";
+  let i = 0;
+  while (i < attrs.length) {
+    const skipped = skipQuotedOrComment(attrs, i);
+    if (skipped !== -1) { bare += "\"\""; i = skipped; continue; }
+    if (attrs[i] === "{") {
+      let depth = 0;
+      while (i < attrs.length) {
+        const inner = skipQuotedOrComment(attrs, i);
+        if (inner !== -1) { i = inner; continue; }
+        if (attrs[i] === "{") depth += 1;
+        else if (attrs[i] === "}") {
+          depth -= 1;
+          if (depth === 0) { i += 1; break; }
+        }
+        i += 1;
+      }
+      bare += "{}";
+      continue;
+    }
+    bare += attrs[i];
+    i += 1;
+  }
+  return bare;
+}
+
+function isMarkupTag(text, tag) {
+  const { closing, name, attrs, selfClosing } = Array.isArray(tag)
+    ? { closing: tag[1], name: tag[2], attrs: tag[3], selfClosing: tag[4] }
+    : tag;
+  const index = tag.index ?? 0;
+  // Closing and self-closing tags have no Rust lookalike.
+  if (closing || selfClosing) return true;
+
+  // A name ending in a colon is a bounded type parameter (`<T: Clone>`);
+  // the colon is part of the name pattern, so it never reaches `attrs`.
+  if (name.endsWith(":")) return false;
+
+  // Whatever follows the name must look like an attribute list: names with
+  // optional quoted or braced values, boolean attributes and spreads.
+  // Generic lists fail this (`<String, Element>`, `<T: Clone>`,
+  // `<Item = Element>`, `<dyn Fn() -> Element>`), as do comparisons.
+  const bare = bareAttributes(attrs);
+  if (!/^(\s+(\{\}|[A-Za-z_][\w:.-]*(\s*=\s*(""|\{\}))?))*\s*$/.test(bare)) {
+    return false;
+  }
+
+  // A lone capital is a type parameter (`fn render<T>`), not a component.
+  if (/^[A-Z]$/.test(name) && !attrs.trim()) return false;
+
+  const before = text.slice(0, index);
+  // Turbofish: `collect::<Vec<Element>>()`.
+  if (before.endsWith("::")) return false;
+  const previous = before.match(/([A-Za-z_]\w*)$/);
+  if (previous) {
+    const word = previous[1];
+    // A generic argument glued to a type name: `Vec<Element>`,
+    // `State<i32>`, `Option<String>`, `struct Foo<T>`. Markup text glued
+    // to a tag keeps working when the word is lowercase (`text<span>`),
+    // and a known Rust type is never a component name (`foo<Element>`).
+    if (/^[A-Z]/.test(word) || rustTypes.includes(name)) return false;
+  }
+  return true;
+}
+
+// Stack of currently open (non-void) tags in `text`, innermost last.
 function openTagStack(text) {
   const stack = [];
-  const pattern = /<(\/?)([A-Za-z][\w:-]*)((?:[^>"']|"[^"]*"|'[^']*'|\{[^{}]*\})*?)(\/?)>/g;
-  for (const match of text.matchAll(pattern)) {
-    const [, closing, name, , selfClosing] = match;
+  for (const tag of scanTags(text)) {
+    if (!isMarkupTag(text, tag)) continue;
+    const { closing, name, selfClosing } = tag;
     if (closing) {
       const index = stack.lastIndexOf(name);
       if (index >= 0) stack.length = index;
-    } else if (!selfClosing && !voidTags.has(name) && /^[a-z]/.test(name)) {
-      stack.push(name);
-    } else if (!selfClosing && /^[A-Z]/.test(name)) {
+    } else if (!selfClosing && !voidTags.has(name)) {
       stack.push(name);
     }
   }
@@ -580,9 +779,11 @@ async function provideCompletions(document, position) {
   );
   const line = document.lineAt(position.line).text.slice(0, position.character);
 
+  const open = openTagIndex(prefix);
+
   // Attribute value: <input type="te|
-  const valueMatch = prefix.match(
-    /<([A-Za-z][\w:-]*)[^>]*?\s([A-Za-z_:][\w:.-]*)\s*=\s*(["'])([^"']*)$/,
+  const valueMatch = open === -1 ? null : prefix.slice(open + 1).match(
+    /^([A-Za-z][\w:-]*)[\s\S]*?\s([A-Za-z_:][\w:.-]*)\s*=\s*(["'])([^"']*)$/,
   );
   if (valueMatch) {
     const [, tagName, attribute, , typed] = valueMatch;
@@ -602,9 +803,7 @@ async function provideCompletions(document, position) {
     return undefined;
   }
 
-  const open = prefix.lastIndexOf("<");
-  const close = prefix.lastIndexOf(">");
-  const inTag = open > close && braceDepthAt(prefix.slice(open)) === 0;
+  const inTag = open !== -1 && braceDepthAt(prefix.slice(open)) === 0;
 
   if (inTag) {
     const tagPrefix = prefix.slice(open + 1);
@@ -685,7 +884,7 @@ async function provideCompletions(document, position) {
     }
 
     // Attribute name inside an opening tag: <div cl|
-    const attrMatch = tagPrefix.match(/^([A-Za-z][\w:-]*)\s+(?:[^>]*?\s)?([\w:-]*)$/);
+    const attrMatch = tagPrefix.match(/^([A-Za-z][\w:-]*)\s+(?:[\s\S]*\s)?([\w:-]*)$/);
     if (attrMatch && !insideAttributeValue(tagPrefix.slice(attrMatch[1].length))) {
       const tagName = attrMatch[1].toLowerCase();
       const typed = attrMatch[2];
@@ -916,10 +1115,10 @@ function provideFoldingRanges(document) {
   const text = document.getText();
   const ranges = [];
   const stack = [];
-  const pattern = /<(\/?)([A-Za-z][\w:-]*)((?:[^>"']|"[^"]*"|'[^']*'|\{[^{}]*\})*?)(\/?)>/g;
-  for (const match of text.matchAll(pattern)) {
-    const [, closing, name, , selfClosing] = match;
-    const line = document.positionAt(match.index).line;
+  for (const tag of scanTags(text)) {
+    if (!isMarkupTag(text, tag)) continue;
+    const { closing, name, selfClosing } = tag;
+    const line = document.positionAt(tag.index).line;
     if (closing) {
       for (let i = stack.length - 1; i >= 0; i -= 1) {
         if (stack[i].name === name) {
@@ -945,12 +1144,12 @@ function validateDocument(document, collection) {
   const text = document.getText();
   const diagnostics = [];
   const stack = [];
-  const pattern = /<(\/?)([A-Za-z][\w:-]*)((?:[^>"']|"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\})*?)(\/?)>/g;
 
-  for (const match of text.matchAll(pattern)) {
-    const [whole, closing, name, attrs, selfClosing] = match;
-    const start = document.positionAt(match.index);
-    const end = document.positionAt(match.index + whole.length);
+  for (const tag of scanTags(text)) {
+    if (!isMarkupTag(text, tag)) continue;
+    const { whole, closing, name, attrs, selfClosing } = tag;
+    const start = document.positionAt(tag.index);
+    const end = document.positionAt(tag.index + whole.length);
     const range = new vscode.Range(start, end);
 
     if (closing) {
@@ -1148,7 +1347,12 @@ module.exports = {
     ariaAttributes,
     helpers,
     componentsInText,
+    isMarkupTag,
+    scanTags,
+    openTagIndex,
     openTagStack,
+    validateDocument,
+    provideFoldingRanges,
     attributesForTag,
     valuesForAttribute,
     braceDepthAt,
