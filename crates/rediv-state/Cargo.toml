@@ -1,11 +1,11 @@
 [package]
 name = "rediv-state"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Reactive state for Rediv: atoms, derived values, reducer stores, persistence and undo history in Rust"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/Bloby22/rediv-rs"
+repository = "https://github.com/rediv-rs/rediv-rs"
 keywords = ["state", "reactive", "store", "atom", "rediv"]
 categories = ["gui", "wasm", "web-programming"]
 

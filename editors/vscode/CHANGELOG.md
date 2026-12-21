@@ -2,6 +2,30 @@
 
 All notable changes to the Rediv RSX VS Code extension are documented here.
 
+## 0.3.2
+
+- Fix `->` handling. `<>` is no longer a bracket pair in the language
+  configuration, so the `>` of every arrow (and of generics and
+  comparisons) is not painted as an unmatched closing bracket, and a
+  line ending in `-> Vec<Element>` no longer counts as an opening tag
+  for indentation. Tag scanning (diagnostics, folding, the open-tag
+  stack and completion context) now respects braced attribute
+  expressions and strings, so an arrow in a render prop
+  (`render={|props| -> Element { ... }}`), a comparison or a generic
+  inside `{...}` no longer ends the tag early and reports the real
+  closing tag as unmatched. Real unclosed tags are still reported.
+
+## 0.3.1
+
+- Fix false "Tag <Element> is never closed" diagnostics on Rust generics
+  such as `Vec<Element>`: tag scanning (diagnostics, folding and the
+  open-tag stack behind closing-tag completion) now tells markup apart
+  from generic argument lists (`HashMap<String, Element>`,
+  `collect::<Vec<Element>>()`, `fn render<T: Clone>()`), comparisons and
+  associated types, while real unclosed/mismatched tags are still
+  reported. The grammar no longer highlights a generic argument glued to
+  a type name as a tag either.
+
 ## 0.3.0
 
 - IntelliSense: all HTML elements with documentation, void-element

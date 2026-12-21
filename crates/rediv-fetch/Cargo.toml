@@ -1,11 +1,11 @@
 [package]
 name = "rediv-fetch"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Fetch-style HTTP client core for Rediv: requests, JSON, retry, cache and query state in Rust"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/Bloby22/rediv-rs"
+repository = "https://github.com/rediv-rs/rediv-rs"
 keywords = ["fetch", "http", "json", "rediv", "wasm"]
 categories = ["gui", "wasm", "web-programming"]
 

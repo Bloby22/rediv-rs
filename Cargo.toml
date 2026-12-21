@@ -1,17 +1,17 @@
 [workspace]
 members = [".", "crates/lucide-rediv", "crates/rediv-tailwind", "crates/rediv-postcss", "crates/rediv-sass", "crates/rediv-router", "crates/rediv-state", "crates/rediv-form", "crates/rediv-fetch", "crates/rediv-ui", "crates/rediv-animation", "crates/rediv-testing", "crates/rediv-devtools", "crates/rediv-sdk"]
 default-members = ["."]
-exclude = ["examples/counter", "examples/portfolio"]
+exclude = ["examples/counter", "examples/portfolio", "examples/vj-scut"]
 resolver = "3"
 
 [package]
 name = "rediv"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Rust + JSX-like syntax (.rsx) for web and desktop (Tauri)"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/Bloby22/rediv-rs"
+repository = "https://github.com/rediv-rs/rediv-rs"
 keywords = ["rsx", "wasm", "web", "tauri", "ui"]
 categories = ["gui", "wasm", "web-programming"]
 

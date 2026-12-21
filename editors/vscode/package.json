@@ -2,17 +2,17 @@
   "name": "rediv-rsx",
   "displayName": "Rediv RSX",
   "description": "Syntax highlighting, IntelliSense completions, hovers, signature help, diagnostics and snippets for Rediv .rsx files \u2014 Rust components with JSX-like templates.",
-  "version": "0.3.0",
+  "version": "0.3.2",
   "publisher": "rediv",
   "license": "MIT OR Apache-2.0",
   "icon": "icon.png",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Bloby22/rediv-rs.git",
+    "url": "https://github.com/rediv-rs/rediv-rs.git",
     "directory": "editors/vscode"
   },
   "bugs": {
-    "url": "https://github.com/Bloby22/rediv-rs/issues"
+    "url": "https://github.com/rediv-rs/rediv-rs/issues"
   },
   "keywords": [
     "rsx",
@@ -113,7 +113,7 @@
     "color": "#1f2430",
     "theme": "dark"
   },
-  "homepage": "https://github.com/Bloby22/rediv-rs",
+  "homepage": "https://github.com/rediv-rs/rediv-rs",
   "qna": false,
   "capabilities": {
     "untrustedWorkspaces": {

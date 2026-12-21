@@ -1,11 +1,11 @@
 [package]
 name = "rediv-form"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Form state and validation for Rediv: fields, validators, field arrays and urlencoded data in Rust"
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/Bloby22/rediv-rs"
+repository = "https://github.com/rediv-rs/rediv-rs"
 keywords = ["form", "validation", "rediv", "wasm", "ui"]
 categories = ["gui", "wasm", "web-programming"]
 

@@ -1,6 +1,6 @@
-# <img src="https://raw.githubusercontent.com/Bloby22/rediv-rs/main/editors/vscode/icon.png" alt="Rediv orange Rust-style tools icon" width="32" height="32"> Rediv RSX for VS Code
+# <img src="https://raw.githubusercontent.com/rediv-rs/rediv-rs/main/editors/vscode/icon.png" alt="Rediv orange Rust-style tools icon" width="32" height="32"> Rediv RSX for VS Code
 
-Editor support for [rediv-rs](https://github.com/Bloby22/rediv-rs) `.rsx` files: Rust components
+Editor support for [rediv-rs](https://github.com/rediv-rs/rediv-rs) `.rsx` files: Rust components
 with JSX-like templates.
 
 ## Features
@@ -65,7 +65,7 @@ Or run it from source:
 1. Open this folder (`editors/vscode`) in VS Code.
 2. Press **F5** to launch an Extension Development Host.
 3. In the new window, open an `.rsx` file — for example
-   [`examples/counter/src/main.rsx`](https://github.com/Bloby22/rediv-rs/blob/main/examples/counter/src/main.rsx).
+   [`examples/counter/src/main.rsx`](https://github.com/rediv-rs/rediv-rs/blob/main/examples/counter/src/main.rsx).
 4. Type `<`, a space inside an opening tag, or `{` to see completions.
 
 ## What's in this folder
@@ -84,6 +84,6 @@ Or run it from source:
 
 ## License
 
-Licensed under either of [MIT](https://github.com/Bloby22/rediv-rs/blob/main/LICENSE-MIT) or
-[Apache-2.0](https://github.com/Bloby22/rediv-rs/blob/main/LICENSE-APACHE), at your option — the same terms as
+Licensed under either of [MIT](https://github.com/rediv-rs/rediv-rs/blob/main/LICENSE-MIT) or
+[Apache-2.0](https://github.com/rediv-rs/rediv-rs/blob/main/LICENSE-APACHE), at your option — the same terms as
 rediv-rs itself.

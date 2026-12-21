@@ -9,7 +9,7 @@
 [![Rust](https://img.shields.io/badge/Rust-1.85%2B-orange?logo=rust)](https://www.rust-lang.org/)
 [![Edition](https://img.shields.io/badge/edition-2024-blue)](https://doc.rust-lang.org/edition-guide/)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-green)](#license)
-[![Status](https://img.shields.io/badge/status-early%20development-yellow)](#project-status)
+[![Status](https://img.shields.io/badge/status-0.3.0%20early%20development-yellow)](#project-status)
 
 </div>
 
@@ -20,7 +20,7 @@ WebAssembly, or inside a [Tauri](https://tauri.app/) shell on the desktop,
 without a JavaScript framework in between.
 
 > [!WARNING]
-> **Early development (0.1.0).** The compiler, runtime and CLI are being
+> **Early development (0.3.0).** The compiler, runtime and CLI are being
 > built out, some modules are still placeholders, and APIs may change without
 > notice. Experiments and feedback are welcome; production use is not
 > recommended yet. See [Project status](#project-status) for an honest map of
@@ -282,7 +282,7 @@ Requirements: **Rust 1.85 or newer** (edition 2024). The pinned toolchain in
 `wasm32-unknown-unknown` target.
 
 ```sh
-git clone https://github.com/Bloby22/rediv-rs.git
+git clone https://github.com/rediv-rs/rediv-rs.git
 cd rediv-rs
 
 # CLI / compiler (native)
@@ -347,18 +347,91 @@ cargo run --no-default-features --features cli -- doctor
 
 | Command        | Purpose                                                     |
 |----------------|-------------------------------------------------------------|
-| `rediv init [path]` | Scaffold a new Rediv project (defaults to `.`)         |
-| `rediv dev`    | Build, then serve `dist/` on `127.0.0.1:8080`              |
-| `rediv build`  | Build the project for production                            |
+| `rediv init [path]` | Scaffold a new Rediv project (defaults to `.`, alias `new`, `--template <name>`) |
+| `rediv dev`    | Build, serve `dist/` and live-reload on change (alias `start`) |
+| `rediv serve [directory]` | Live server for a directory, no build, reloads on change |
+| `rediv preview [directory]` | Serve a finished build as-is (`--watch` adds reload) |
+| `rediv build [path]` | Build into `dist/` (`--debug`, `--out-dir`, `--wasm-opt`) |
 | `rediv check`  | Type-check the project without producing a bundle           |
 | `rediv fmt`    | Run `cargo fmt --all` (`.rsx` formatting not yet)            |
 | `rediv clean`  | Remove generated build output                               |
 | `rediv doctor` | Check the local toolchain and report problems               |
 | `rediv tauri [action]` | Forward to the Tauri workflow (defaults to `dev`)   |
+| `rediv version` | Print the CLI version (`--version` / `-V` too)             |
+| `rediv help [command]` | Show help, or help for one command                   |
+
+### Build
+
+`rediv build` produces the deployable bundle in `dist/`:
+
+```sh
+rediv build                         # current project, release profile
+rediv build examples/vj-scut        # build another project directory
+rediv build --debug -o preview      # faster debug build elsewhere
+rediv build --wasm-opt              # also run wasm-opt -Oz
+rediv preview dist --port 8000      # serve the finished build
+```
+
+Cargo compiles the WebAssembly (the exact artifact is read from
+Cargo's JSON messages, so workspaces and `CARGO_TARGET_DIR` work),
+`wasm-bindgen` generates `dist/pkg/<name>.js` plus the `.wasm`, the
+project `index.html` (or `public/index.html`) is copied and pointed
+at that bundle, and `public/` assets are copied alongside. Without an
+`index.html`, a minimal shell is generated. The bundle is assembled
+in a staging directory and `dist/` is replaced only after a
+successful build, so a failed build keeps the previous output;
+`--no-clean` merges instead of replacing. `--package` selects a
+workspace package, `--features` forwards Cargo features, and the
+default output can be set with `out_dir = "dist"` in `rediv.toml`.
+The command prints every output file with its size and the preview
+command. It refuses an `--out-dir` that would replace project
+sources. `rediv dev` rebuilds use the debug profile for speed;
+`rediv build` is the production bundle.
+
+Server commands (`dev`, `serve`, `preview`) accept `--host <host>`,
+`--port <n>` / `-p <n>`, `--open` (open the browser) and `--no-reload`;
+`dev` also accepts `--no-build`. Host and port can be set in
+`rediv.toml` instead (flags win):
+
+```toml
+name = "my-app"
+entry = "src/main.rsx"
+host = "127.0.0.1"
+port = 8080
+```
 
 > The CLI surface is young: command names are stable enough to document, but
 > flags and output may still change between releases. Run `rediv doctor`
 > first when a build misbehaves — it checks the toolchain the pipeline needs.
+
+### Live server and live reload
+
+`rediv dev` builds once, serves `dist/`, watches the project sources
+(ignoring `dist/`, `target/`, `.git/`, `.rediv/`, `node_modules/`) and
+rebuilds on every debounced change. The server injects a small
+live-reload client into served HTML; it listens on a server-sent-events
+stream at `/__rediv/livereload` and reloads the page after a successful
+rebuild. A failed rebuild does not reload — the last working page stays
+on screen and the error is shown as an overlay.
+
+`rediv serve [directory]` is the same live server without the build
+step: it serves a directory as static files with SPA fallback and
+reloads the browser when a file changes, which makes it a replacement
+for `python -m http.server` while editing built output:
+
+```sh
+rediv serve examples/vj-scut --port 8000 --open
+```
+
+Without a directory, `serve`/`preview` use the project `dist/` when it
+exists, otherwise the current folder when it contains `index.html`.
+`preview` serves a finished build exactly as it is; add `--watch` for
+live reload, or `--no-reload` to `serve`/`dev` to disable injection and
+watching entirely. Unknown extensionless paths fall back to
+`index.html` for client-side routing, while a missing asset (`.js`,
+`.wasm`, …) stays a real 404, and path traversal outside the served
+directory is refused. Responses send `Cache-Control: no-store` so the
+browser always sees the latest build.
 
 ## Runtime building blocks
 
@@ -437,7 +510,7 @@ to, and treat the others as plain shared storage until reactivity lands.
 The CLI discovers a project by walking up from the current directory to the
 first folder containing `rediv.toml` or `Cargo.toml`. `rediv.toml` is
 currently a deliberately small `key = "value"` file; the recognised keys
-are `name` and `entry`:
+are `name`, `entry`, `host` and `port`:
 
 ```toml
 name = "my-app"
@@ -455,14 +528,16 @@ What the commands produce today:
 | `rediv init [path]` | Creates `rediv.toml`, `Cargo.toml`, `src/main.rs`, `src/main.rsx` and `public/index.html`; refuses to overwrite existing files. The scaffold is a starting point, not a complete runnable app yet. |
 | `rediv doctor` | Checks that the `wasm32-unknown-unknown` target is installed and `wasm-bindgen` is on `PATH`. |
 | `rediv check` | Ensures the WASM target exists, then runs `cargo check` in the project root. |
-| `rediv build` | Builds the WASM release binary, runs `wasm-bindgen --target web` into `dist/`, generates `dist/index.html`, and copies `public/` assets into `dist/`. It does not transpile `.rsx` yet. |
-| `rediv dev` | Runs the build, then serves `dist/` as static files on `127.0.0.1:8080` with SPA fallback. File watching and live-reload injection are not wired into the server yet, so rebuild and refresh manually. |
+| `rediv build [path]` | Builds the WASM binary (release by default, `--debug` for the dev profile), runs `wasm-bindgen --target web` into `dist/pkg/`, copies the project/`public/` `index.html` pointed at the bundle (or generates one), copies `public/` assets, and reports file sizes. Output is staged and replaced only on success; `--out-dir`, `--package`, `--features`, `--wasm-opt` and `--no-clean` are supported. It does not transpile `.rsx` yet. |
+| `rediv dev` | Runs the build, serves `dist/` (default `127.0.0.1:8080`) with SPA fallback, watches sources, rebuilds on change and live-reloads the browser; a failed rebuild shows an error overlay. `--no-build` serves the existing `dist/`, `--no-reload` disables watching and injection. |
+| `rediv serve [directory]` | Serves a directory (default: project `dist/`, else a folder containing `index.html`) without building; watches it and live-reloads on change. |
+| `rediv preview [directory]` | Like `serve`, but without watching unless `--watch` is given. |
 | `rediv fmt` | Runs `cargo fmt --all` in the current directory. It does not format `.rsx` files yet. |
 | `rediv clean` | Removes `.rediv/generated`, `.rediv/cache` and `dist` from the project root. |
 | `rediv tauri [dev\|build]` | Forwards to `cargo tauri dev` / `cargo tauri build` in the project root; other actions are rejected. |
 
-Only `init` takes a path and only `tauri` takes an action; there are no
-other flags yet, and unknown commands are an error rather than a guess.
+Unknown commands and unknown flags are an error with a hint, never a
+guess; `rediv help <command>` documents each command's flags.
 Generated output belongs in `dist/` and `.rediv/` — keep both out of
 version control, and never edit generated files by hand.
 
@@ -548,13 +623,13 @@ Host, and open an `.rsx` file such as
 
 ## Project status
 
-An honest snapshot for 0.1.0:
+An honest snapshot for 0.3.0:
 
 | Part              | State                                                                 |
 |-------------------|-----------------------------------------------------------------------|
 | `.rsx` compiler   | AST, spans, diagnostics, source-map types and HTML-rule tables exist; lexer, parser, most analysis and codegen are not implemented yet |
 | Browser runtime   | Elements, full-root re-rendering, state, effects and events work in the counter example; diff/patch, hydration and several helpers are incomplete |
-| CLI               | Argument parsing, project discovery, config loading, doctor, clean, fmt forwarding, WASM build/bindgen/assets and a static dev server exist; RSX transpilation, live reload wiring and a complete scaffold are not finished |
+| CLI               | Argument parsing with flags and per-command help, project discovery, config loading, doctor, clean, fmt forwarding, WASM build/bindgen/assets, and a live server (`dev`/`serve`/`preview`) with file watching, rebuilds, live reload and an error overlay; RSX transpilation and a complete scaffold are not finished |
 | Tauri / desktop   | Integration modules exist; treat as experimental                      |
 | VS Code extension | Highlighting, snippets and completions run from source; not published |
 | crates.io         | Not published yet — depend on the repository by path or git           |
@@ -629,10 +704,11 @@ nothing currently warns you about a missing label or an invalid nesting.
   with `innerHTML` in JavaScript.
 - Event handlers are Rust closures, so there is no string-evaluated handler
   path; the risk to manage is what your handler does with untrusted data.
-- The dev server binds to `127.0.0.1:8080` and serves the project's `dist/`
-  directory. It is a local development tool, not a production server: do
-  not expose it to a network or put secrets in `public/` assets, which the
-  build copies verbatim.
+- The live server binds to `127.0.0.1:8080` by default and serves the
+  project's `dist/` (or the directory given to `serve`/`preview`). It is a
+  local development tool, not a production server: `--host 0.0.0.0` exposes
+  it to your network, so do not do that on untrusted networks, and do not
+  put secrets in `public/` assets, which the build copies verbatim.
 - `rediv clean` and the build pipeline write inside the project root
   (`dist/`, `.rediv/`). Review a project before running CLI commands in it,
   as you would with any build tool that executes `build.rs` and Cargo.
@@ -668,7 +744,7 @@ Near-term work, roughly in dependency order:
    focus, selection and uncontrolled form state.
 4. Fill in the integration tests and benchmarks whose files are currently
    empty, so behaviour claims are backed by executable checks.
-5. Complete the scaffold, live reload, router, forms and Tauri paths, then
+5. Complete the scaffold, router, forms and Tauri paths, then
    publish to crates.io and the VS Code Marketplace when the API is ready
    to be depended on.
 

@@ -17,7 +17,7 @@ pub fn render_portfolio() -> Element {
             <p class="lead">Programátor a mix master. Stavím backend, vlastní nástroje a SDK v Rustu — a míchám horrorcore a underground rap.</p>
             <nav class="links" aria-label="Odkazy">
                 <a href="https://github.com/Bloby22">GitHub @Bloby22</a>
-                <a href="https://github.com/Bloby22/rediv-rs">Rediv SDK</a>
+                <a href="https://github.com/rediv-rs/rediv-rs">Rediv SDK</a>
                 <a href="https://open.spotify.com/track/7qoSjzhyz65NseBwEOKOi5">Bass na Spotify</a>
             </nav>
         </header>
@@ -30,7 +30,7 @@ pub fn render_portfolio() -> Element {
         </section>
 
         <section class="grid">
-            {(show_code).then(|| el("article").class("card").child(el("h2").child("Rediv SDK").build()).child(el("p").child("Full SDK pro web a desktop v Rustu: runtime, UI, router, state, form, fetch, 2 199 Lucide ikon, Tailwind, PostCSS, Sass, animace, testing a devtools.").build()).child(el("a").attr("href", "https://github.com/Bloby22/rediv-rs").child("Otevřít repozitář").build()).build())}
+            {(show_code).then(|| el("article").class("card").child(el("h2").child("Rediv SDK").build()).child(el("p").child("Full SDK pro web a desktop v Rustu: runtime, UI, router, state, form, fetch, 2 199 Lucide ikon, Tailwind, PostCSS, Sass, animace, testing a devtools.").build()).child(el("a").attr("href", "https://github.com/rediv-rs/rediv-rs").child("Otevřít repozitář").build()).build())}
             {(show_code).then(|| el("article").class("card").child(el("h2").child("Open source").build()).child(el("p").child("Mergnuté příspěvky do fiber, redis-py, cargo-machete, koa a libuv.").build()).build())}
             {(show_code).then(|| el("article").class("card").child(el("h2").child("SwippOS · 4HENrs · P45Theme").build()).child(el("p").child("Vlastní OS skeleton, PS4 homebrew toolkit v Rustu a PS5-inspirované téma pro PS4 v C a C++.").build()).build())}
             {(show_music).then(|| el("article").class("card").child(el("h2").child("VJ SCUT").build()).child(el("p").child("Mix a master. Track Bass je live na Spotify. Kredit: Mix and Master by VJ SCUT.").build()).child(el("a").attr("href", "https://open.spotify.com/track/7qoSjzhyz65NseBwEOKOi5").child("Poslechnout Bass").build()).build())}

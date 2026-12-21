@@ -4,17 +4,27 @@ use std::path::Path;
 
 use crate::error::Result;
 
-pub fn optimize(_wasm_path: &Path) -> Result<()> {
-    let status = std::process::Command::new("wasm-opt")
+pub fn optimize(wasm_path: &Path) -> Result<()> {
+    let optimized = wasm_path.with_extension("optimized.wasm");
+    let output = std::process::Command::new("wasm-opt")
         .arg("-Oz")
-        .arg(_wasm_path)
+        .arg(wasm_path)
         .arg("-o")
-        .arg(_wasm_path.with_extension("optimized.wasm"))
-        .status()?;
-    if status.success() {
-        std::fs::rename(_wasm_path.with_extension("optimized.wasm"), _wasm_path)?;
+        .arg(&optimized)
+        .output()?;
+    if output.status.success() {
+        std::fs::rename(&optimized, wasm_path)?;
         Ok(())
     } else {
-        Err(crate::error::Error::new("wasm-opt failed"))
+        let _ = std::fs::remove_file(&optimized);
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        Err(crate::error::Error::new(format!(
+            "wasm-opt failed{}",
+            if stderr.trim().is_empty() {
+                String::new()
+            } else {
+                format!(":\n{}", stderr.trim())
+            }
+        )))
     }
 }

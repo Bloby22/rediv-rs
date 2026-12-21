@@ -8,6 +8,12 @@ use crate::error::Result;
 pub struct Config {
     pub name: String,
     pub entry: String,
+    /// Default live-server host (`host = "127.0.0.1"`).
+    pub host: Option<String>,
+    /// Default live-server port (`port = 8080`).
+    pub port: Option<u16>,
+    /// Default build output (`out_dir = "dist"`).
+    pub out_dir: Option<String>,
 }
 
 pub fn load(path: &Path) -> Result<Config> {
@@ -25,6 +31,16 @@ pub fn load(path: &Path) -> Result<Config> {
         match key.trim() {
             "name" => config.name = value,
             "entry" => config.entry = value,
+            "host" => config.host = Some(value),
+            "out_dir" | "out-dir" => config.out_dir = Some(value),
+            "port" => {
+                config.port = Some(value.parse().map_err(|_| {
+                    crate::error::Error::new(format!(
+                        "invalid port in config at line {}",
+                        line_number + 1
+                    ))
+                })?);
+            }
             _ => {}
         }
     }
@@ -44,14 +60,20 @@ mod tests {
             .expect("clock after epoch")
             .as_nanos();
         let path = std::env::temp_dir().join(format!("rediv-config-{unique}.toml"));
-        std::fs::write(&path, "name = \"demo\"\nentry = 'src/main.rsx' # entry\n")
-            .expect("write fixture");
+        std::fs::write(
+            &path,
+            "name = \"demo\"\nentry = 'src/main.rsx' # entry\nhost = \"0.0.0.0\"\nport = 3000\nout_dir = \"public-dist\"\n",
+        )
+        .expect("write fixture");
 
         let config = load(&path).expect("valid config");
         std::fs::remove_file(path).expect("remove fixture");
 
         assert_eq!(config.name, "demo");
         assert_eq!(config.entry, "src/main.rsx");
+        assert_eq!(config.host.as_deref(), Some("0.0.0.0"));
+        assert_eq!(config.port, Some(3000));
+        assert_eq!(config.out_dir.as_deref(), Some("public-dist"));
     }
 
     #[test]
