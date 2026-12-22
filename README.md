@@ -41,7 +41,6 @@ without a JavaScript framework in between.
 - [State, hooks and effects](#state-hooks-and-effects)
 - [Forms, styling, routing and context](#forms-styling-routing-and-context)
 - [Project configuration and generated output](#project-configuration-and-generated-output)
-- [Project layout](#project-layout)
 - [Editor support](#editor-support)
 - [Project status](#project-status)
 - [Development](#development)
@@ -539,49 +538,6 @@ Unknown commands and unknown flags are an error with a hint, never a
 guess; `rediv help <command>` documents each command's flags.
 Generated output belongs in `dist/` and `.rediv/` — keep both out of
 version control, and never edit generated files by hand.
-
-## Project layout
-
-```text
-src/
-  compiler/   .rsx compiler
-    frontend/   lexer, tokens, AST, spans, diagnostics, source maps
-    parser/     elements, attributes, expressions, control flow, fragments
-    analyze/    component, props, HTML-rule and accessibility checks
-    codegen/    Rust code generation for the builder API
-  runtime/    Browser runtime (WASM only)
-    render/     virtual DOM, diff, patch, mount, hydrate
-    state/      state hook, signals, store, memoisation
-    hooks/      effects, futures, refs
-    events/     delegation, mouse, keyboard, input
-    forms/      form binding helpers
-    router/     history, routes, params, links
-    core/       scheduler, timers, storage, HTTP, logging
-  cli/        The `rediv` command-line tool
-    commands/   init, dev, build, check, fmt, clean, doctor, tauri
-    pipeline/   transpile, cargo, bindgen, HTML, assets, cache
-    server/     dev server, live reload, SPA fallback, error overlay
-  tauri/      Tauri integration from the webview (WASM)
-  desktop/    Native desktop support
-crates/
-  lucide-rediv/  All 2,199 Lucide SVG icons as Rediv components (see its README)
-  rediv-tailwind/  Tailwind-style utility classes: merging + CSS generation (see its README)
-  rediv-postcss/   PostCSS-style CSS processing: parser, plugins, autoprefixer (see its README)
-  rediv-sass/      Sass (SCSS) compiler: variables, mixins, modules, functions (see its README)
-  rediv-router/    Client-side routing: patterns, guards, history, links (see its README)
-  rediv-state/     Reactive state: atoms, derived values, stores, persistence (see its README)
-  rediv-form/      Form state and validation with bound DOM nodes (see its README)
-  rediv-fetch/     Fetch-style HTTP: client, retry, cache, query state (see its README)
-  rediv-ui/        UI components: theme tokens, buttons, forms, overlays (see its README)
-  rediv-animation/ Animation: easing, tweens, springs, keyframes, timelines (see its README)
-  rediv-testing/   Testing utilities: queries, user events, snapshots, fake timers (see its README)
-  rediv-devtools/  Developer tools: tree inspector, render profiler, logs, reports (see its README)
-  rediv-sdk/       The Rediv SDK: one crate re-exporting every library behind feature flags
-editors/      Editor support (VS Code extension sources)
-templates/    Project templates used by `rediv init` (web, tauri)
-benches/      Reserved benchmark entry points (parser, diff)
-tests/        Integration tests (lexer, parser, codegen, analysis, CLI)
-```
 
 ## The Rediv SDK
 
