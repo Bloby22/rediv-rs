@@ -10,6 +10,16 @@ so it can be spotted at a glance.
 
 ## [Unreleased]
 
+### Added
+
+- `<script>` is recognised in `.rsx` as a raw-text element: the
+  JavaScript body is never parsed as markup or Rust (`<` and braces
+  stay untouched), the AST carries it as `Node::Script`, the runtime
+  renders it via `script_node(...)` as text content, and the VS Code
+  extension highlights the body as JavaScript and no longer reports
+  tag-looking strings inside it. External files keep working through
+  `el("script").attr("src", url)`.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added
