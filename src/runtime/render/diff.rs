@@ -21,6 +21,7 @@ fn equivalent(left: &Node, right: &Node) -> bool {
         (Node::Empty, Node::Empty) => true,
         (Node::Text(left), Node::Text(right)) => left == right,
         (Node::Style(left), Node::Style(right)) => left == right,
+        (Node::Script(left), Node::Script(right)) => left == right,
         (
             Node::Keyed {
                 key: left_key,
