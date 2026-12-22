@@ -80,6 +80,8 @@ pub enum Node {
     Match(MatchNode),
     /// `<style>` / `<style scoped>`
     Style(StyleNode),
+    /// `<script ...>...</script>`; the body is raw JavaScript text.
+    Script(ScriptNode),
 }
 
 impl Node {
@@ -94,6 +96,7 @@ impl Node {
             Node::For(n) => n.span,
             Node::Match(n) => n.span,
             Node::Style(n) => n.span,
+            Node::Script(n) => n.span,
         }
     }
 }
@@ -195,6 +198,15 @@ pub struct Arm {
 }
 
 #[derive(Debug, Clone)]
+pub struct ScriptNode {
+    pub attrs: Vec<Attr>,
+    /// Raw JavaScript between the tags, exactly as written. It is not
+    /// parsed as markup or Rust, so `<` and braces stay untouched.
+    pub code: String,
+    pub span: Span,
+}
+
+#[derive(Debug, Clone)]
 pub struct StyleNode {
     pub css: String,
     pub scoped: bool,
@@ -256,6 +268,13 @@ pub mod build {
         Node::Style(StyleNode {
             css: css.into(),
             scoped,
+            span: Span::default(),
+        })
+    }
+    pub fn script(code: &str) -> Node {
+        Node::Script(ScriptNode {
+            attrs: vec![],
+            code: code.into(),
             span: Span::default(),
         })
     }
