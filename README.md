@@ -73,8 +73,7 @@ without a JavaScript framework in between.
 
 ## A taste of `.rsx`
 
-This is the counter from [`examples/counter`](examples/counter/README.md),
-trimmed to the essentials:
+This is a counter component, trimmed to the essentials:
 
 ```rust
 use rediv::prelude::*;
@@ -297,10 +296,10 @@ rustup target add wasm32-unknown-unknown
 cargo check --target wasm32-unknown-unknown
 ```
 
-Then run the counter example in your browser — build and serve steps are in
-[`examples/counter/README.md`](examples/counter/README.md). It demonstrates
-the element builder, event handlers and the state hook, with increment,
-decrement and reset controls.
+Then scaffold your own project with `rediv init my-app`, build it with
+`rediv build my-app` and serve the result with `rediv preview my-app/dist`.
+The counter above shows the element builder, event handlers and the state
+hook in one component.
 
 To use Rediv from your own crate, depend on it by path while it is not yet
 published to crates.io:
@@ -366,7 +365,7 @@ cargo run --no-default-features --features cli -- doctor
 
 ```sh
 rediv build                         # current project, release profile
-rediv build examples/vj-scut        # build another project directory
+rediv build path/to/my-app          # build another project directory
 rediv build --debug -o preview      # faster debug build elsewhere
 rediv build --wasm-opt              # also run wasm-opt -Oz
 rediv preview dist --port 8000      # serve the finished build
@@ -420,7 +419,7 @@ reloads the browser when a file changes, which makes it a replacement
 for `python -m http.server` while editing built output:
 
 ```sh
-rediv serve examples/vj-scut --port 8000 --open
+rediv serve dist --port 8000 --open
 ```
 
 Without a directory, `serve`/`preview` use the project `dist/` when it
@@ -578,7 +577,6 @@ crates/
   rediv-testing/   Testing utilities: queries, user events, snapshots, fake timers (see its README)
   rediv-devtools/  Developer tools: tree inspector, render profiler, logs, reports (see its README)
   rediv-sdk/       The Rediv SDK: one crate re-exporting every library behind feature flags
-examples/     Runnable examples (counter, portfolio)
 editors/      Editor support (VS Code extension sources)
 templates/    Project templates used by `rediv init` (web, tauri)
 benches/      Reserved benchmark entry points (parser, diff)
@@ -618,8 +616,7 @@ comment toggling) for `.rsx` files.
 
 The extension is not on the Marketplace yet. To try it, open
 `editors/vscode` in VS Code, press **F5** to launch an Extension Development
-Host, and open an `.rsx` file such as
-[`examples/counter/src/main.rsx`](examples/counter/src/main.rsx).
+Host, and open an `.rsx` file from your own project.
 
 ## Project status
 
@@ -628,7 +625,7 @@ An honest snapshot for 0.3.0:
 | Part              | State                                                                 |
 |-------------------|-----------------------------------------------------------------------|
 | `.rsx` compiler   | AST, spans, diagnostics, source-map types and HTML-rule tables exist; lexer, parser, most analysis and codegen are not implemented yet |
-| Browser runtime   | Elements, full-root re-rendering, state, effects and events work in the counter example; diff/patch, hydration and several helpers are incomplete |
+| Browser runtime   | Elements, full-root re-rendering, state, effects and events work; diff/patch, hydration and several helpers are incomplete |
 | CLI               | Argument parsing with flags and per-command help, project discovery, config loading, doctor, clean, fmt forwarding, WASM build/bindgen/assets, and a live server (`dev`/`serve`/`preview`) with file watching, rebuilds, live reload and an error overlay; RSX transpilation and a complete scaffold are not finished |
 | Tauri / desktop   | Integration modules exist; treat as experimental                      |
 | VS Code extension | Highlighting, snippets and completions run from source; not published |
