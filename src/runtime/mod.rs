@@ -17,7 +17,7 @@ pub use context::{provide_context, use_context};
 pub use hooks::{use_effect, use_future, use_ref};
 pub use mount::{MountedApp, mount, mount_component};
 pub use node::{
-    Children, El, Element, EventOpts, IntoNode, Node, el, fragment, keyed, node_ref, style_node,
-    text,
+    Children, El, Element, EventOpts, IntoNode, Node, el, fragment, keyed, node_ref, script_node,
+    style_node, text,
 };
 pub use state::{Memo, Signal, State, Store, use_state};
