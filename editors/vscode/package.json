@@ -2,7 +2,7 @@
   "name": "rediv-rsx",
   "displayName": "Rediv RSX",
   "description": "Syntax highlighting, IntelliSense completions, hovers, signature help, diagnostics and snippets for Rediv .rsx files \u2014 Rust components with JSX-like templates.",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "publisher": "rediv",
   "license": "MIT OR Apache-2.0",
   "icon": "icon.png",

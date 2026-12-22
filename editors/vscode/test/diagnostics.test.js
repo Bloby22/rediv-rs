@@ -178,5 +178,16 @@ for (const example of ["vj-scut", "counter", "portfolio"]) {
   }
 }
 
+// <script> is raw text: JavaScript inside is not markup, however many
+// `<`, braces and tag-looking strings it contains.
+check("script body is not parsed as markup",
+  diagnosticsFor('<main><script>if (a < b) { el.innerHTML = "<div>"; }</script></main>'), []);
+check("external script with attributes",
+  diagnosticsFor('<script type="module" src="/app.js"></script>'), []);
+check("unclosed script still reports",
+  diagnosticsFor("<main><script>console.log(1)</main>").length > 0, true);
+check("openTagStack skips script body",
+  openTagStack('<main><script>const s = "<section>";</script>'), ["main"]);
+
 console.log(failures === 0 ? "\nALL PASS" : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

@@ -571,6 +571,15 @@ function scanTags(text) {
       selfClosing,
     });
     pattern.lastIndex = end + 1;
+    // Raw-text elements: <script> holds JavaScript and <style> holds
+    // CSS, so `<` and braces inside are not markup. Skip straight to
+    // the matching close tag; only that close tag is reported.
+    if (!closing && !selfClosing && (name === "script" || name === "style")) {
+      const close = new RegExp(`</${name}(?=[\\s/>])`, "gi");
+      close.lastIndex = end + 1;
+      const found = close.exec(text);
+      pattern.lastIndex = found ? found.index : text.length;
+    }
   }
   return tags;
 }

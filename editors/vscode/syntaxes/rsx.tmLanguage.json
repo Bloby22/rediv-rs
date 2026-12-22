@@ -15,6 +15,9 @@
       "include": "#strings"
     },
     {
+      "include": "#script"
+    },
+    {
       "include": "#tags"
     },
     {
@@ -555,6 +558,52 @@
             },
             {
               "include": "#operators"
+            }
+          ]
+        }
+      ]
+    },
+    "script": {
+      "patterns": [
+        {
+          "name": "meta.embedded.block.javascript.rsx",
+          "begin": "(?<![A-Za-z0-9_:])(<)(script)(?=[\\s/>])",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.rsx"
+            },
+            "2": {
+              "name": "entity.name.tag.rsx"
+            }
+          },
+          "end": "(</)(script)(\\s*>)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.tag.rsx"
+            },
+            "2": {
+              "name": "entity.name.tag.rsx"
+            },
+            "3": {
+              "name": "punctuation.definition.tag.rsx"
+            }
+          },
+          "patterns": [
+            {
+              "name": "meta.tag.rsx",
+              "begin": "\\G",
+              "end": ">",
+              "patterns": [
+                {
+                  "include": "#attributes"
+                },
+                {
+                  "include": "#strings"
+                }
+              ]
+            },
+            {
+              "include": "source.js"
             }
           ]
         }

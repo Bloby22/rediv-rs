@@ -55,6 +55,14 @@ pub(crate) fn render_node_with(
             element.set_inner_html(css);
             Ok(element.into())
         }
+        Node::Script(code) => {
+            // Text content, not inner HTML: the JavaScript is never
+            // parsed as markup. The browser runs it when the element
+            // is inserted into the document.
+            let element = document.create_element("script")?;
+            element.set_text_content(Some(code));
+            Ok(element.into())
+        }
         Node::Element(spec) => {
             let element = document.create_element(&spec.tag)?;
             for (name, value) in &spec.attrs {

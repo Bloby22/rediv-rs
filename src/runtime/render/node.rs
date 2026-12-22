@@ -13,6 +13,8 @@ pub enum Node {
     Fragment(Vec<Node>),
     Keyed { key: String, node: Box<Node> },
     Style(String),
+    /// Inline `<script>`; the code is raw JavaScript text.
+    Script(String),
 }
 
 impl Node {
@@ -280,6 +282,13 @@ pub fn keyed(key: impl Into<String>, node: impl IntoNode) -> Node {
 
 pub fn style_node(css: impl Into<String>) -> Node {
     Node::Style(css.into())
+}
+
+/// An inline `<script>` element holding raw JavaScript, as written in
+/// `.rsx` markup. For an external file use
+/// `el("script").attr("src", url).build()` instead.
+pub fn script_node(code: impl Into<String>) -> Node {
+    Node::Script(code.into())
 }
 
 pub fn node_ref() -> NodeRef {

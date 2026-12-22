@@ -2,6 +2,14 @@
 
 All notable changes to the Rediv RSX VS Code extension are documented here.
 
+## 0.3.3
+
+- Recognise `<script>` (and `<style>`) as raw-text elements: the
+  JavaScript body is highlighted as JavaScript and diagnostics,
+  folding and the open-tag stack skip it, so `<`, braces and
+  tag-looking strings inside a script are no longer reported as
+  unclosed tags. An unclosed `<script>` still reports.
+
 ## 0.3.2
 
 - Fix `->` handling. `<>` is no longer a bracket pair in the language
