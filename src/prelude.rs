@@ -17,7 +17,7 @@ pub use crate::runtime;
 pub use crate::runtime::{
     Children, Component, El, Element, EventOpts, IntoNode, Memo, MountedApp, Node, Props, Signal,
     State, Store, el, fragment, keyed, mount, mount_component, node_ref, provide_context,
-    style_node, text, use_context, use_effect, use_future, use_ref, use_state,
+    script_node, style_node, text, use_context, use_effect, use_future, use_ref, use_state,
 };
 
 #[cfg(all(feature = "tauri", target_arch = "wasm32"))]
