@@ -1,14 +1,13 @@
 //! Mounting a virtual node tree into a browser element.
 
 use wasm_bindgen::JsValue;
-use wasm_bindgen::closure::Closure;
-use web_sys::Event;
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
 use crate::runtime::hooks::{HookContext, with_hook_context};
 use crate::runtime::node::{IntoNode, Node, NodeRef};
+use crate::runtime::patch::{Live, reconcile};
 
 pub fn mount(selector: &str, app: impl IntoNode) -> Result<(), JsValue> {
     let document = crate::runtime::dom::document()?;
@@ -21,11 +20,17 @@ pub fn mount(selector: &str, app: impl IntoNode) -> Result<(), JsValue> {
     Ok(())
 }
 
+/// What is on screen: the rendered tree and the node refs pointing into it.
+#[derive(Default)]
+struct Tree {
+    children: Vec<Live>,
+    node_refs: Vec<NodeRef>,
+}
+
 pub struct MountedApp {
     root: web_sys::Element,
     _hooks: Rc<HookContext>,
-    listeners: Rc<RefCell<Vec<Closure<dyn FnMut(Event)>>>>,
-    node_refs: Rc<RefCell<Vec<NodeRef>>>,
+    tree: Rc<RefCell<Tree>>,
 }
 
 impl MountedApp {
@@ -34,10 +39,13 @@ impl MountedApp {
 
 impl Drop for MountedApp {
     fn drop(&mut self) {
+        // Clear the DOM before dropping the listeners (`blur` may fire).
         self.root.set_inner_html("");
-        self.listeners.borrow_mut().clear();
-        for node_ref in self.node_refs.borrow_mut().drain(..) {
-            *node_ref.borrow_mut() = None;
+        if let Ok(mut tree) = self.tree.try_borrow_mut() {
+            tree.children.clear();
+            for node_ref in tree.node_refs.drain(..) {
+                *node_ref.borrow_mut() = None;
+            }
         }
     }
 }
@@ -51,33 +59,26 @@ where
         .query_selector(selector)?
         .ok_or_else(|| JsValue::from_str("mount target was not found"))?;
     let hooks = Rc::new(HookContext::default());
-    let listeners = Rc::new(RefCell::new(Vec::new()));
-    let node_refs = Rc::new(RefCell::new(Vec::new()));
+    let tree = Rc::new(RefCell::new(Tree::default()));
     let render: Rc<dyn Fn() -> Node> = Rc::new(render);
     let weak_hooks = Rc::downgrade(&hooks);
     let update_root = root.clone();
     let update_render = render.clone();
-    let update_listeners = listeners.clone();
-    let update_node_refs = node_refs.clone();
+    let update_tree = tree.clone();
     hooks.set_update(Rc::new(move || {
         if let Some(hooks) = weak_hooks.upgrade() {
-            if let Err(error) = render_into(
-                &update_root,
-                &hooks,
-                &update_render,
-                &update_listeners,
-                &update_node_refs,
-            ) {
+            if let Err(error) = render_into(&update_root, &hooks, &update_render, &update_tree) {
                 web_sys::console::error_1(&error);
             }
         }
     }));
-    render_into(&root, &hooks, &render, &listeners, &node_refs)?;
+    // Whatever the page showed before the first render is replaced.
+    root.set_inner_html("");
+    render_into(&root, &hooks, &render, &tree)?;
     Ok(MountedApp {
         root,
         _hooks: hooks,
-        listeners,
-        node_refs,
+        tree,
     })
 }
 
@@ -85,26 +86,34 @@ fn render_into(
     root: &web_sys::Element,
     hooks: &Rc<HookContext>,
     render: &Rc<dyn Fn() -> Node>,
-    listeners: &Rc<RefCell<Vec<Closure<dyn FnMut(Event)>>>>,
-    node_refs: &Rc<RefCell<Vec<NodeRef>>>,
+    tree: &Rc<RefCell<Tree>>,
 ) -> Result<(), JsValue> {
     let node = with_hook_context(hooks.clone(), || render());
-    let mut next_listeners = Vec::new();
-    let mut next_node_refs = Vec::new();
-    let rendered =
-        crate::runtime::dom::render_node_with(&node, &mut next_listeners, &mut next_node_refs)?;
-    for node_ref in node_refs.borrow_mut().drain(..) {
-        if !next_node_refs
-            .iter()
-            .any(|next_ref| std::rc::Rc::ptr_eq(next_ref, &node_ref))
-        {
-            *node_ref.borrow_mut() = None;
+    let document = crate::runtime::dom::document()?;
+    {
+        // A DOM event fired by the update itself must not start a second
+        // one on top of it; state changes arrive through the scheduler.
+        let Ok(mut tree) = tree.try_borrow_mut() else {
+            return Err(JsValue::from_str("render called while rendering"));
+        };
+        reconcile(
+            &document,
+            root,
+            &mut tree.children,
+            std::slice::from_ref(&node),
+        )?;
+        let mut refs = Vec::new();
+        for child in &tree.children {
+            child.node_refs(&mut refs);
+        }
+        for old in tree.node_refs.drain(..) {
+            *old.borrow_mut() = None;
+        }
+        for (node_ref, element) in refs {
+            *node_ref.borrow_mut() = Some(element);
+            tree.node_refs.push(node_ref);
         }
     }
-    root.set_inner_html("");
-    root.append_child(&rendered)?;
-    *listeners.borrow_mut() = next_listeners;
-    *node_refs.borrow_mut() = next_node_refs;
     hooks.flush_effects();
     Ok(())
 }

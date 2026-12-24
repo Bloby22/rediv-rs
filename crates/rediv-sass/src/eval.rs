@@ -108,6 +108,10 @@ struct Extend {
     column: usize,
 }
 
+/// Deepest allowed chain of nested mixin and function calls. Runaway
+/// recursion becomes an error instead of overflowing the stack.
+const MAX_CALL_DEPTH: usize = 64;
+
 type EvaluatedArgs = (Vec<Value>, Vec<(String, Value)>);
 
 pub struct CompilerState {
@@ -116,6 +120,7 @@ pub struct CompilerState {
     import_stack: Vec<String>,
     extends: Vec<Extend>,
     pub warnings: Vec<String>,
+    call_depth: usize,
 }
 
 impl CompilerState {
@@ -129,6 +134,7 @@ impl CompilerState {
             import_stack: Vec::new(),
             extends: Vec::new(),
             warnings: Vec::new(),
+            call_depth: 0,
         }
     }
 
@@ -590,7 +596,20 @@ impl CompilerState {
             selectors: ctx.selectors.clone(),
             content,
         };
-        self.eval_block(&callable.body, &mut callee_env, &callee_ctx)
+        self.enter_call(name)?;
+        let nodes = self.eval_block(&callable.body, &mut callee_env, &callee_ctx);
+        self.call_depth -= 1;
+        nodes
+    }
+
+    fn enter_call(&mut self, name: &str) -> Result<(), Error> {
+        if self.call_depth >= MAX_CALL_DEPTH {
+            return Err(Error::message(format!(
+                "recursion too deep while calling {name}"
+            )));
+        }
+        self.call_depth += 1;
+        Ok(())
     }
 
     fn resolve_module(
@@ -789,7 +808,8 @@ impl CompilerState {
         env: &mut Env,
     ) -> Result<Value, Error> {
         let module = self.resolve_module(namespace, env)?;
-        if let Some(callable) = module.borrow().functions.get(name).cloned() {
+        let function = module.borrow().functions.get(name).cloned();
+        if let Some(callable) = function {
             let (args, kwargs) = self.eval_args(args, kwargs, env)?;
             let mut callee_env = Env {
                 module: callable.home.clone(),
@@ -797,8 +817,10 @@ impl CompilerState {
                 source: env.source.clone(),
             };
             self.bind_params(&callable.params, args, kwargs, &mut callee_env, name)?;
-            return self
-                .eval_function_body(&callable.body, &mut callee_env)?
+            self.enter_call(name)?;
+            let result = self.eval_function_body(&callable.body, &mut callee_env);
+            self.call_depth -= 1;
+            return result?
                 .ok_or_else(|| Error::message(format!("function {name} did not @return")));
         }
         if namespace.is_some() {

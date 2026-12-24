@@ -154,7 +154,7 @@ impl RetryPolicy {
     /// retry, after the first failure). Exponential backoff capped at
     /// `max_delay`, with deterministic jitter from the seed.
     pub fn delay_for_attempt(&self, attempt: u32) -> Duration {
-        let exponent = attempt.saturating_sub(1) as i32;
+        let exponent = attempt.saturating_sub(1).min(i32::MAX as u32) as i32;
         let base_ms = self.initial_delay.as_secs_f64() * 1000.0 * self.multiplier.powi(exponent);
         let jittered_ms = if self.jitter_ratio > 0.0 {
             let unit = splitmix64(self.seed ^ (attempt as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15));

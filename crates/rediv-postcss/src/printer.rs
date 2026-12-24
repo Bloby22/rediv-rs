@@ -160,8 +160,11 @@ fn tighten(input: &str, options: Options, punctuation: &str) -> String {
                 }
                 if pending_space && !out.is_empty() {
                     let prev = out.chars().last().unwrap();
-                    let drop =
-                        options.minify && (punctuation.contains(prev) || punctuation.contains(ch));
+                    // The space after `)` or before `(` separates tokens
+                    // (`url(a) red`, `and (…)`), so it has to stay.
+                    let drop = options.minify
+                        && ((prev != ')' && punctuation.contains(prev))
+                            || (ch != '(' && punctuation.contains(ch)));
                     if !drop {
                         out.push(' ');
                     }

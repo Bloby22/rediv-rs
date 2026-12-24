@@ -31,6 +31,7 @@ pub fn from_runtime_node(node: &Node) -> VNode {
             converted
         }
         Node::Style(css) => crate::vnode::el("style").child(css.clone()).build(),
+        Node::Script(code) => crate::vnode::el("script").child(code.clone()).build(),
     }
 }
 

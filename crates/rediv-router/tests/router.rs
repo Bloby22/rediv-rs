@@ -623,3 +623,13 @@ fn active_link_exact_and_prefix() {
     assert!(!is_pattern_active("/users", "/users/:id"));
     assert!(!is_pattern_active("/users/42", "/a//b"));
 }
+
+#[test]
+fn a_url_inside_the_query_is_not_treated_as_the_origin() {
+    let location = rediv_router::Location::parse("/login?next=https://example.com/home");
+    assert_eq!(location.path, "/login");
+    assert_eq!(location.query.get("next"), Some("https://example.com/home"));
+
+    let absolute = rediv_router::Location::parse("https://example.com/users/42");
+    assert_eq!(absolute.path, "/users/42");
+}

@@ -12,6 +12,7 @@ fn catalogue_lists_every_module_once() {
     assert_eq!(features.len(), 13, "feature names must be unique");
 }
 
+#[cfg(feature = "app")]
 #[test]
 fn app_preset_enables_the_application_modules() {
     for feature in [
@@ -30,6 +31,7 @@ fn app_preset_enables_the_application_modules() {
     assert!(!has_module("i18n"));
 }
 
+#[cfg(all(feature = "core", feature = "ui", feature = "icons"))]
 #[test]
 fn modules_render_through_the_sdk() {
     let button = ui::Button::new("Save");

@@ -10,6 +10,7 @@ pub fn parse(input: &str) -> Result<Vec<Stmt>, Error> {
         input,
         bytes: input.as_bytes(),
         pos: 0,
+        depth: 0,
     };
     parser.parse_statements(false)
 }
@@ -18,7 +19,11 @@ struct Parser<'a> {
     input: &'a str,
     bytes: &'a [u8],
     pos: usize,
+    depth: usize,
 }
+
+/// Deepest allowed nesting of `{ }` blocks.
+const MAX_BLOCK_DEPTH: usize = 64;
 
 impl Parser<'_> {
     fn error(&self, pos: usize, message: impl Into<String>) -> Error {
@@ -31,6 +36,16 @@ impl Parser<'_> {
     }
 
     fn parse_statements(&mut self, in_block: bool) -> Result<Vec<Stmt>, Error> {
+        if self.depth > MAX_BLOCK_DEPTH {
+            return Err(self.error(self.pos, "blocks nested too deeply"));
+        }
+        self.depth += 1;
+        let result = self.parse_statements_nested(in_block);
+        self.depth -= 1;
+        result
+    }
+
+    fn parse_statements_nested(&mut self, in_block: bool) -> Result<Vec<Stmt>, Error> {
         let mut stmts = Vec::new();
         loop {
             self.skip_trivia();

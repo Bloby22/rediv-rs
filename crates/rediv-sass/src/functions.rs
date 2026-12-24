@@ -79,6 +79,9 @@ pub fn call_builtin(name: &str, args: &[Value]) -> Option<Result<Value, Error>> 
             args.first()
                 .map_or(0, |v| v.to_interpolation().chars().count()) as f64,
         )),
+        "str-index" => str_index(args),
+        "str-insert" => str_insert(args),
+        "str-slice" => str_slice(args),
         "to-upper-case" => Ok(string_map(args, str::to_uppercase)),
         "to-lower-case" => Ok(string_map(args, str::to_lowercase)),
         "type-of" => Ok(Value::ident(args.first().map_or("null", Value::type_name))),
@@ -437,6 +440,81 @@ fn map_remove(args: &[Value]) -> Result<Value, Error> {
             .filter(|(k, _)| !args[1..].iter().any(|key| values_equal(k, key)))
             .collect(),
     ))
+}
+
+/// The text of a string argument and whether it was quoted.
+fn text_arg(args: &[Value], index: usize, name: &str) -> Result<(Vec<char>, bool), Error> {
+    match need(args, index, name)? {
+        Value::Str(text, quoted) => Ok((text.chars().collect(), *quoted)),
+        other => Err(Error::message(format!(
+            "{name}(): {} is not a string",
+            other.to_css()
+        ))),
+    }
+}
+
+fn int_arg(args: &[Value], index: usize, name: &str) -> Result<i64, Error> {
+    match need(args, index, name)? {
+        Value::Number(number, _) if number.fract() == 0.0 => Ok(*number as i64),
+        other => Err(Error::message(format!(
+            "{name}(): {} is not an integer",
+            other.to_css()
+        ))),
+    }
+}
+
+/// `str-index($string, $substring)`: the 1-based character position of the
+/// first occurrence, or `null`.
+fn str_index(args: &[Value]) -> Result<Value, Error> {
+    let text: String = text_arg(args, 0, "str-index")?.0.into_iter().collect();
+    let needle: String = text_arg(args, 1, "str-index")?.0.into_iter().collect();
+    Ok(match text.find(&needle) {
+        Some(byte) => Value::number((text[..byte].chars().count() + 1) as f64),
+        None => Value::Null,
+    })
+}
+
+/// `str-insert($string, $insert, $index)`: positive indexes count from the
+/// start, negative ones from the end.
+fn str_insert(args: &[Value]) -> Result<Value, Error> {
+    let (mut text, quoted) = text_arg(args, 0, "str-insert")?;
+    let (insert, _) = text_arg(args, 1, "str-insert")?;
+    let index = int_arg(args, 2, "str-insert")?;
+    let length = text.len() as i64;
+    let at = if index < 0 {
+        length.saturating_add(index).saturating_add(1)
+    } else {
+        index.saturating_sub(1)
+    }
+    .clamp(0, length) as usize;
+    text.splice(at..at, insert);
+    Ok(Value::Str(text.into_iter().collect(), quoted))
+}
+
+/// `str-slice($string, $start-at, $end-at: -1)`: both ends are 1-based and
+/// inclusive; negative positions count from the end.
+fn str_slice(args: &[Value]) -> Result<Value, Error> {
+    let (text, quoted) = text_arg(args, 0, "str-slice")?;
+    let length = text.len() as i64;
+    let position = |index: i64| {
+        if index < 0 {
+            length.saturating_add(index).saturating_add(1)
+        } else {
+            index
+        }
+    };
+    let start = position(int_arg(args, 1, "str-slice")?).max(1);
+    let end = match args.get(2) {
+        Some(_) => position(int_arg(args, 2, "str-slice")?),
+        None => length,
+    }
+    .min(length);
+    let slice = if start > end {
+        String::new()
+    } else {
+        text[(start - 1) as usize..end as usize].iter().collect()
+    };
+    Ok(Value::Str(slice, quoted))
 }
 
 fn string_map(args: &[Value], f: impl Fn(&str) -> String) -> Value {
