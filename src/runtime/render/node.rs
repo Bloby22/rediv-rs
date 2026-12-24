@@ -11,7 +11,10 @@ pub enum Node {
     Text(String),
     Element(VElement),
     Fragment(Vec<Node>),
-    Keyed { key: String, node: Box<Node> },
+    Keyed {
+        key: String,
+        node: Box<Node>,
+    },
     Style(String),
     /// Inline `<script>`; the code is raw JavaScript text.
     Script(String),

@@ -1,6 +1,8 @@
 //! `<script>` in `.rsx` is a raw-text element: its JavaScript body is
 //! never parsed as markup or Rust.
 
+#![cfg(feature = "compiler")]
+
 use rediv::compiler::analyze::html_rules::{is_raw_text_element, raw_text_end};
 use rediv::compiler::frontend::ast::{Node, build};
 
