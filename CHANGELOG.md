@@ -20,6 +20,12 @@ so it can be spotted at a glance.
   tag-looking strings inside it. External files keep working through
   `el("script").attr("src", url)`.
 
+### Changed
+
+- `util::slugify` transliterates accented Latin letters to ASCII
+  (`"Krásná neděle"` now gives `"krasna-nedele"`, previously
+  `"kr-sn-ned-le"`). Slugs stored or linked from earlier output differ.
+
 ## [0.3.0] - 2026-12-21
 
 ### Added
