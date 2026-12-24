@@ -315,3 +315,122 @@ pub(crate) fn reconcile(
     }
     Ok(())
 }
+
+/// Take over DOM nodes that are already on the page, such as HTML sent by a
+/// server, as the rendering of `children`.
+///
+/// Matching nodes are kept and given their listeners. Missing ones are
+/// created and leftovers, including formatting whitespace and comments, are
+/// removed. Attributes the markup does not mention are left alone.
+pub(crate) fn adopt(
+    document: &Document,
+    parent: &DomNode,
+    children: &[Node],
+) -> Result<Vec<Live>, JsValue> {
+    let mut live = Vec::new();
+    for (index, slot) in slots(children).into_iter().enumerate() {
+        let index = index as u32;
+        // Indentation and comments before an element are not part of it.
+        if matches!(
+            slot.node,
+            Node::Element(_) | Node::Style(_) | Node::Script(_)
+        ) {
+            while let Some(found) = parent.child_nodes().item(index) {
+                if !is_filler(&found) {
+                    break;
+                }
+                parent.remove_child(&found)?;
+            }
+        }
+        let found = parent.child_nodes().item(index);
+        let entry = match found.as_ref().filter(|node| matches_dom(node, slot.node)) {
+            Some(node) => Live::claim(document, slot, node.clone())?,
+            None => {
+                let entry = Live::create(document, slot)?;
+                parent.insert_before(&entry.dom, found.as_ref())?;
+                entry
+            }
+        };
+        live.push(entry);
+    }
+    while let Some(extra) = parent.child_nodes().item(live.len() as u32) {
+        parent.remove_child(&extra)?;
+    }
+    Ok(live)
+}
+
+/// A comment or a whitespace-only text node.
+fn is_filler(node: &DomNode) -> bool {
+    node.node_type() == DomNode::COMMENT_NODE
+        || (node.node_type() == DomNode::TEXT_NODE
+            && node.node_value().is_none_or(|text| text.trim().is_empty()))
+}
+
+/// Whether an existing DOM node can stand for `node`.
+fn matches_dom(found: &DomNode, node: &Node) -> bool {
+    let tag = match node {
+        Node::Text(_) => return found.node_type() == DomNode::TEXT_NODE,
+        Node::Element(spec) => spec.tag.as_str(),
+        Node::Style(_) => "style",
+        Node::Script(_) => "script",
+        // An empty node has no HTML form, so it is always created.
+        _ => return false,
+    };
+    found
+        .dyn_ref::<Element>()
+        .is_some_and(|element| element.tag_name().eq_ignore_ascii_case(tag))
+}
+
+impl Live {
+    /// Bring an existing DOM node, for which `matches_dom` holds, under
+    /// management.
+    fn claim(document: &Document, slot: Slot<'_>, dom: DomNode) -> Result<Self, JsValue> {
+        let mut live = Self {
+            id: slot.id,
+            node: shallow(slot.node),
+            dom,
+            listeners: Vec::new(),
+            children: Vec::new(),
+        };
+        match slot.node {
+            Node::Text(value) => {
+                let current = live.dom.node_value().unwrap_or_default();
+                match live.dom.dyn_ref::<web_sys::Text>() {
+                    // HTML joins neighbouring texts; give each its own node.
+                    Some(text) if current.len() > value.len() && current.starts_with(value) => {
+                        text.split_text(value.encode_utf16().count() as u32)?;
+                    }
+                    _ if current != *value => live.dom.set_node_value(Some(value)),
+                    _ => {}
+                }
+            }
+            Node::Style(css) => {
+                if live.dom.text_content().as_deref() != Some(css) {
+                    live.dom.set_text_content(Some(css));
+                }
+            }
+            Node::Element(spec) => {
+                let element: Element = live.dom.clone().dyn_into()?;
+                let attrs = attributes(spec);
+                for (name, value) in &attrs {
+                    if element.get_attribute(name).as_ref() != Some(value) {
+                        element.set_attribute(name, value)?;
+                    }
+                }
+                live.update_listeners(&element, &spec.events)?;
+                match &spec.inner_html {
+                    Some(html) => {
+                        if element.inner_html() != *html {
+                            element.set_inner_html(html);
+                        }
+                    }
+                    None => live.children = adopt(document, &live.dom, &spec.children)?,
+                }
+                sync_form_state(&element, false, &attrs)?;
+            }
+            // A script that is already on the page has run; leave it be.
+            _ => {}
+        }
+        Ok(live)
+    }
+}

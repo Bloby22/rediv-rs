@@ -6,14 +6,20 @@ use std::rc::Rc;
 
 pub mod use_effect;
 pub mod use_future;
+pub mod use_memo;
 pub mod use_ref;
 
-pub use use_effect::use_effect;
+pub use use_effect::{use_effect, use_effect_with};
 pub use use_future::use_future;
+pub use use_memo::use_memo;
 pub use use_ref::use_ref;
+
+/// Where an effect keeps the closure that undoes it.
+type Cleanup = Rc<RefCell<Option<Box<dyn FnOnce()>>>>;
 
 #[derive(Default)]
 pub struct HookContext {
+    cleanups: RefCell<Vec<Cleanup>>,
     slots: RefCell<Vec<Rc<dyn Any>>>,
     cursor: Cell<usize>,
     update: RefCell<Option<Rc<dyn Fn()>>>,
@@ -32,6 +38,23 @@ impl HookContext {
     pub(crate) fn flush_effects(&self) {
         for effect in std::mem::take(&mut *self.effects.borrow_mut()) {
             effect();
+        }
+    }
+
+    pub(crate) fn new_cleanup(&self) -> Cleanup {
+        let cleanup = Cleanup::default();
+        self.cleanups.borrow_mut().push(cleanup.clone());
+        cleanup
+    }
+
+    /// Undo every effect, for unmounting. Effects still queued are dropped.
+    pub(crate) fn run_cleanups(&self) {
+        self.effects.borrow_mut().clear();
+        for cleanup in std::mem::take(&mut *self.cleanups.borrow_mut()) {
+            let cleanup = cleanup.borrow_mut().take();
+            if let Some(cleanup) = cleanup {
+                cleanup();
+            }
         }
     }
 
@@ -69,6 +92,11 @@ pub fn with_hook_context<T>(context: Rc<HookContext>, render: impl FnOnce() -> T
 
 pub(crate) fn current_context() -> Option<Rc<HookContext>> {
     ACTIVE_CONTEXT.with(|contexts| contexts.borrow().last().cloned())
+}
+
+/// The re-render callback of the component being rendered.
+pub(crate) fn current_update() -> Option<Rc<dyn Fn()>> {
+    current_context().and_then(|context| context.update.borrow().clone())
 }
 
 struct ContextGuard;

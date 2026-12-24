@@ -12,6 +12,12 @@ so it can be spotted at a glance.
 
 ### Added
 
+- The `.rsx` compiler (`rediv::compiler::parser::transpile`): elements,
+  attributes, events, spread, `#[component]` props, fragments, `if`, `for`,
+  `match`, `<style>`, `<style scoped>` and `<script>`, with errors at line and column.
+- `rediv::compiler::build::rsx()` and `include_rsx!` compile a crate's
+  templates from `build.rs`, so `rediv build` and `rediv dev` handle `.rsx`.
+- `rediv init` now creates a runnable browser app.
 - `<script>` is recognised in `.rsx` as a raw-text element: the
   JavaScript body is never parsed as markup or Rust (`<` and braces
   stay untouched), the AST carries it as `Node::Script`, the runtime
@@ -21,11 +27,21 @@ so it can be spotted at a glance.
   `el("script").attr("src", url)`.
 - Runtime: `El` implements `IntoNode`, so `.child(el("br"))` works without
   `.build()`.
+- Runtime: `use_effect_with` (dependencies and cleanup) and `use_memo`.
+- Runtime: `Signal` and `Store` re-render the components that read them.
+- State: `use_atom_value` and `use_selector` hooks.
+- Runtime: `hydrate_component`, and `hydrate` now adopts the existing HTML
+  instead of appending a second copy.
 - Sass: `str-slice`, `str-insert` and `str-index`.
 - A CI workflow; the `just`, `task` and pre-commit checks now cover the
   whole workspace, including a `wasm32` build of the full SDK.
 
 ### Fixed
+
+- Live server: a reload or error event sent right after a browser connected,
+  or a file edited right after the server started, is no longer lost.
+- Runtime: `use_ref` keeps its value across re-renders instead of creating a
+  new one each time.
 
 - Runtime: `mount_component` now updates only the DOM nodes that changed
   instead of rebuilding the whole root, so focus and typed values survive a
@@ -56,6 +72,9 @@ so it can be spotted at a glance.
   only replace the whole root.
 
 ### Changed
+
+- `use_future` spawns only on the first render, not on every one, and
+  `use_ref` requires `T: 'static`.
 
 - `util::slugify` transliterates accented Latin letters to ASCII
   (`"Krásná neděle"` now gives `"krasna-nedele"`, previously

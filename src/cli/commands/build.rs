@@ -52,6 +52,13 @@ pub fn execute_with_options(project: &Project, options: &BuildOptions) -> Result
         crate::cli::toolchain::ensure_wasm_opt()?;
     }
 
+    if options.package.is_none() && !root.join("build.rs").is_file() && has_rsx(&root.join("src")) {
+        crate::cli::ui::warning(
+            "src/ has .rsx files but there is no build.rs, so Cargo will not compile them; \
+             add `rediv::compiler::build::rsx()` to build.rs",
+        );
+    }
+
     println!(
         "Building {} ({})…",
         root.display(),
@@ -109,6 +116,20 @@ pub fn execute_with_options(project: &Project, options: &BuildOptions) -> Result
     };
     print_report(&report, started.elapsed());
     Ok(report)
+}
+
+/// Whether any `.rsx` file sits under `directory`.
+pub(crate) fn has_rsx(directory: &Path) -> bool {
+    std::fs::read_dir(directory).is_ok_and(|entries| {
+        entries.flatten().any(|entry| {
+            let path = entry.path();
+            if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                has_rsx(&path)
+            } else {
+                path.extension().is_some_and(|e| e == "rsx")
+            }
+        })
+    })
 }
 
 fn assemble(

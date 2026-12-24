@@ -134,6 +134,46 @@ pub fn use_derived<T: Clone + PartialEq + 'static>(derived: &Derived<T>) -> Stat
     state
 }
 
+/// Read `atom` in a component and re-render when it changes. Passing a
+/// different atom on a later render moves the subscription to it.
+pub fn use_atom_value<T: Clone + 'static>(atom: &Atom<T>) -> T {
+    let version = rediv::runtime::use_state(|| 0_u64);
+    rediv::runtime::use_effect_with(SameAtom(atom.clone()), move |watched| {
+        let binding = watched
+            .0
+            .subscribe(move |_| version.update(|v| *v = v.wrapping_add(1)));
+        move || drop(binding)
+    });
+    atom.get()
+}
+
+/// Read part of a [`Store`] in a component and re-render when the store
+/// changes. `selector` runs on every render, so it may capture current values.
+///
+/// The store of the first render is the one watched.
+pub fn use_selector<S, A, T>(store: &Store<S, A>, selector: impl FnOnce(&S) -> T) -> T
+where
+    S: Clone + 'static,
+    A: 'static,
+{
+    let version = rediv::runtime::use_state(|| 0_u64);
+    let slot = rediv::runtime::use_ref(None::<Subscription>);
+    if slot.borrow().is_none() {
+        let binding = store.subscribe(move |_| version.update(|v| *v = v.wrapping_add(1)));
+        *slot.borrow_mut() = Some(binding);
+    }
+    store.with_state(selector)
+}
+
+/// Compares atoms by identity, for use as an effect dependency.
+struct SameAtom<T>(Atom<T>);
+
+impl<T: Clone + 'static> PartialEq for SameAtom<T> {
+    fn eq(&self, other: &Self) -> bool {
+        self.0.same_atom(&other.0)
+    }
+}
+
 /// Browser `localStorage` as a [`Storage`] backend, through the Rediv
 /// runtime. Note: the runtime exposes get/set only, so
 /// [`Storage::remove`] returns an error.

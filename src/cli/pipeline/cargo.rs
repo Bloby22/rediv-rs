@@ -38,7 +38,11 @@ pub fn build_wasm(
     if !output.status.success() {
         let diagnostics = rendered_diagnostics(&stdout);
         let stderr = String::from_utf8_lossy(&output.stderr);
-        let detail = if !diagnostics.trim().is_empty() {
+        // A failing build script (such as a broken `.rsx` file) explains
+        // itself on stderr, while stdout may only hold warnings.
+        let detail = if stderr.contains("custom build command") {
+            format!("{diagnostics}\n{}", stderr.trim())
+        } else if !diagnostics.trim().is_empty() {
             diagnostics
         } else if !stderr.trim().is_empty() {
             stderr.trim().to_owned()

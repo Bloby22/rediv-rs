@@ -73,5 +73,5 @@ mod bridge;
 pub use bridge::{
     LocalStorage, SessionStorage, bind_atom_to_state, bind_derived_to_state,
     bind_selector_to_state, persist_atom_to_local_storage, persist_store_to_local_storage,
-    use_atom, use_derived,
+    use_atom, use_atom_value, use_derived, use_selector,
 };

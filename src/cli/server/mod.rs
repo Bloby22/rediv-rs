@@ -148,7 +148,16 @@ impl Server {
         if let Some(watch) = watch {
             let clients = Arc::clone(&clients);
             let shutdown = Arc::clone(&shutdown);
-            std::thread::spawn(move || watch_loop(watch, clients, shutdown));
+            // Taken here, not on the thread, so that an edit made right
+            // after `start` returns counts as a change.
+            match watcher::snapshot(&watch.root, &ignored_directories(&watch)) {
+                Ok(snapshot) => {
+                    std::thread::spawn(move || watch_loop(watch, snapshot, clients, shutdown));
+                }
+                Err(error) => {
+                    eprintln!("rediv: cannot watch {}: {error}", watch.root.display());
+                }
+            }
         }
 
         let live_reload = self.live_reload;
@@ -193,16 +202,19 @@ impl Server {
     }
 }
 
-fn watch_loop(watch: WatchConfig, clients: Arc<Clients>, shutdown: Arc<AtomicBool>) {
+fn ignored_directories(watch: &WatchConfig) -> Vec<&str> {
     let mut ignored: Vec<&str> = watcher::IGNORED_DIRECTORIES.to_vec();
     ignored.extend(watch.ignore.iter().map(String::as_str));
-    let mut previous = match watcher::snapshot(&watch.root, &ignored) {
-        Ok(snapshot) => snapshot,
-        Err(error) => {
-            eprintln!("rediv: cannot watch {}: {error}", watch.root.display());
-            return;
-        }
-    };
+    ignored
+}
+
+fn watch_loop(
+    watch: WatchConfig,
+    mut previous: watcher::Snapshot,
+    clients: Arc<Clients>,
+    shutdown: Arc<AtomicBool>,
+) {
+    let ignored = ignored_directories(&watch);
     while !shutdown.load(Ordering::Acquire) {
         std::thread::sleep(watch.poll_interval);
         let changes = match watcher::changed_files(&watch.root, &mut previous, &ignored) {
@@ -317,12 +329,14 @@ fn handle_connection(
 
 fn serve_event_stream(stream: &mut TcpStream, clients: &Clients) -> Result<()> {
     stream.set_read_timeout(None)?;
+    // Register before announcing the connection, so that nothing sent
+    // once the browser knows it is connected can be missed.
+    let receiver = clients.register();
     stream.write_all(
         b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\nConnection: keep-alive\r\n\r\nretry: 1000\n\n",
     )?;
     stream.write_all(livereload::format_event("connected", "").as_bytes())?;
     stream.flush()?;
-    let receiver = clients.register();
     loop {
         match receiver.recv_timeout(Duration::from_secs(15)) {
             Ok(event) => {

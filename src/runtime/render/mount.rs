@@ -7,7 +7,7 @@ use std::rc::Rc;
 
 use crate::runtime::hooks::{HookContext, with_hook_context};
 use crate::runtime::node::{IntoNode, Node, NodeRef};
-use crate::runtime::patch::{Live, reconcile};
+use crate::runtime::patch::{Live, adopt, reconcile};
 
 pub fn mount(selector: &str, app: impl IntoNode) -> Result<(), JsValue> {
     let document = crate::runtime::dom::document()?;
@@ -39,6 +39,8 @@ impl MountedApp {
 
 impl Drop for MountedApp {
     fn drop(&mut self) {
+        // Effects are undone while the DOM they may refer to still exists.
+        self._hooks.run_cleanups();
         // Clear the DOM before dropping the listeners (`blur` may fire).
         self.root.set_inner_html("");
         if let Ok(mut tree) = self.tree.try_borrow_mut() {
@@ -50,7 +52,25 @@ impl Drop for MountedApp {
     }
 }
 
+/// Render a component into the element matching `selector`, replacing what it
+/// contains, and keep it up to date.
 pub fn mount_component<F>(selector: &str, render: F) -> Result<MountedApp, JsValue>
+where
+    F: Fn() -> Node + 'static,
+{
+    start(selector, render, false)
+}
+
+/// Like [`mount_component`], but take over the HTML already inside the element
+/// (see [`hydrate`](crate::runtime::hydrate)) instead of replacing it.
+pub fn hydrate_component<F>(selector: &str, render: F) -> Result<MountedApp, JsValue>
+where
+    F: Fn() -> Node + 'static,
+{
+    start(selector, render, true)
+}
+
+fn start<F>(selector: &str, render: F, hydrating: bool) -> Result<MountedApp, JsValue>
 where
     F: Fn() -> Node + 'static,
 {
@@ -67,14 +87,18 @@ where
     let update_tree = tree.clone();
     hooks.set_update(Rc::new(move || {
         if let Some(hooks) = weak_hooks.upgrade() {
-            if let Err(error) = render_into(&update_root, &hooks, &update_render, &update_tree) {
+            if let Err(error) =
+                render_into(&update_root, &hooks, &update_render, &update_tree, false)
+            {
                 web_sys::console::error_1(&error);
             }
         }
     }));
-    // Whatever the page showed before the first render is replaced.
-    root.set_inner_html("");
-    render_into(&root, &hooks, &render, &tree)?;
+    if !hydrating {
+        // Whatever the page showed before the first render is replaced.
+        root.set_inner_html("");
+    }
+    render_into(&root, &hooks, &render, &tree, hydrating)?;
     Ok(MountedApp {
         root,
         _hooks: hooks,
@@ -87,6 +111,7 @@ fn render_into(
     hooks: &Rc<HookContext>,
     render: &Rc<dyn Fn() -> Node>,
     tree: &Rc<RefCell<Tree>>,
+    hydrating: bool,
 ) -> Result<(), JsValue> {
     let node = with_hook_context(hooks.clone(), || render());
     let document = crate::runtime::dom::document()?;
@@ -96,12 +121,12 @@ fn render_into(
         let Ok(mut tree) = tree.try_borrow_mut() else {
             return Err(JsValue::from_str("render called while rendering"));
         };
-        reconcile(
-            &document,
-            root,
-            &mut tree.children,
-            std::slice::from_ref(&node),
-        )?;
+        let children = std::slice::from_ref(&node);
+        if hydrating {
+            tree.children = adopt(&document, root, children)?;
+        } else {
+            reconcile(&document, root, &mut tree.children, children)?;
+        }
         let mut refs = Vec::new();
         for child in &tree.children {
             child.node_refs(&mut refs);
