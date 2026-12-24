@@ -268,6 +268,13 @@ impl El {
     }
 }
 
+/// A builder can be used as a child directly, without calling `build()`.
+impl IntoNode for El {
+    fn into_node(self) -> Node {
+        self.build()
+    }
+}
+
 pub fn text(value: impl ToString) -> Node {
     Node::Text(value.to_string())
 }

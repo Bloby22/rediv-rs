@@ -19,11 +19,19 @@ so it can be spotted at a glance.
   extension highlights the body as JavaScript and no longer reports
   tag-looking strings inside it. External files keep working through
   `el("script").attr("src", url)`.
+- Runtime: `El` implements `IntoNode`, so `.child(el("br"))` works without
+  `.build()`.
 - Sass: `str-slice`, `str-insert` and `str-index`.
 - A CI workflow; the `just`, `task` and pre-commit checks now cover the
   whole workspace, including a `wasm32` build of the full SDK.
 
 ### Fixed
+
+- Runtime: `mount_component` now updates only the DOM nodes that changed
+  instead of rebuilding the whole root, so focus and typed values survive a
+  re-render, and keyed list items are moved rather than recreated.
+- Runtime: listeners and node refs of nested elements are released with
+  their element; nested listeners no longer accumulate on each render.
 
 - Router: a `://` inside a path or query (`/login?next=https://…`) no
   longer makes `Location::parse` discard the real path and query.
@@ -41,6 +49,11 @@ so it can be spotted at a glance.
 - Fetch: the retry delay no longer collapses for huge attempt numbers.
 - SDK: tests, doc tests and the example build with non-default feature
   sets.
+
+### Removed
+
+- `runtime::diff::{diff, Change}` and `runtime::patch::apply`, which could
+  only replace the whole root.
 
 ### Changed
 
