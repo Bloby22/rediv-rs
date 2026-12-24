@@ -109,14 +109,14 @@ Rediv is a good fit today if you:
 - are comfortable reading early-stage source code when documentation and
   implementation disagree;
 - need a small browser UI, a learning project, or a prototype where a
-  full-root re-render is acceptable;
+  0.x API is acceptable;
 - want to help design the compiler, runtime or CLI before the API hardens.
 
 Rediv is **not** a good fit today if you:
 
 - need a stable, published framework with a compatibility promise;
-- need server-side rendering, hydration, routing, data fetching or forms to
-  be complete and battle-tested;
+- need server-side rendering, or routing, data fetching and forms that are
+  complete and battle-tested;
 - cannot tolerate breaking changes between 0.x releases;
 - need measured performance guarantees for large lists or complex pages.
 
@@ -126,10 +126,26 @@ whole framework is finished.
 
 ## `.rsx` syntax guide
 
-The syntax below is the language the AST is designed to represent and the
-subset exercised by the counter example. Because the general compiler is
-still being implemented, treat the more advanced forms as the intended
-surface rather than a guarantee that every form compiles today.
+This is what the compiler accepts. It is called from a `build.rs` (or
+through the CLI's transpile stage); `rediv build` does not run it yet.
+
+```rust
+// build.rs — needs rediv with the `compiler` feature as a build-dependency
+let source = std::fs::read_to_string("src/ui.rsx")?;
+let code = rediv::compiler::parser::transpile(&source)
+    .map_err(|e| e.render("src/ui.rsx", &source))?;
+let out = std::env::var("OUT_DIR")?;
+std::fs::write(format!("{out}/ui.rs"), code)?;
+```
+
+```rust
+// lib.rs
+mod ui {
+    include!(concat!(env!("OUT_DIR"), "/ui.rs"));
+}
+```
+
+Errors in the markup are reported with their line and column.
 
 ### Elements and text
 
@@ -144,9 +160,10 @@ and Rust expressions in braces are embedded as children:
 ```
 
 Void HTML elements such as `input`, `br`, `img` and `hr` follow HTML rules:
-they do not take children. The compiler's HTML-rule table records the void
-elements and boolean attributes so analysis can reject markup that cannot
-mean what it appears to mean.
+they take no children and `<br>` is the same as `<br />`. Whitespace follows
+JSX: line breaks and indentation between tags are dropped. Write `&lt;`,
+`&gt;`, `&lbrace;`, `&rbrace;` and `&amp;` for the characters themselves.
+`<!-- -->` and `{/* */}` are comments.
 
 ### Attributes
 
@@ -162,9 +179,8 @@ Attributes come in three forms:
 - `name` on its own is a boolean attribute.
 - `name={expression}` evaluates a Rust expression. Event attributes use the
   `on` prefix (`onclick`, `oninput`, `onchange`, …) and receive a closure.
-- `{..expression}` is the intended spread form for forwarding a collection
-  of attributes; it is represented in the AST, but do not rely on it until
-  code generation lands.
+- `{..expression}` forwards a collection of `(name, value)` pairs.
+- `key={...}` and `ref={...}` set the list key and a `NodeRef`.
 
 Attribute names are written as in HTML (`class`, `aria-label`, `data-id`),
 not renamed to Rust identifiers. Values that come from users are still
@@ -173,30 +189,52 @@ injecting raw HTML (see [Security notes](#security-notes-for-applications)).
 
 ### Components, fragments and control flow
 
-Capitalised tags and paths such as `<Counter />` or `<ui::Button />` are
-intended to call components, while `<>...</>` is a fragment that groups
-siblings without adding a DOM element. The AST also models the control-flow
-forms a component author expects:
+A `#[component]` function with parameters gets a props struct, so markup
+passes them by name in any order. Capitalised tags and paths such as
+`<ui::Button />` call components, and `<>...</>` groups siblings without
+adding a DOM element.
 
 ```rust
-<>
-    {if items.is_empty() {
-        <p>No items yet.</p>
-    } else {
-        <ul>{items}</ul>
-    }}
-</>
+#[component]
+pub fn Card(title: String, children: Children) -> Element {
+    <section>
+        <h2>{title}</h2>
+        {children}
+    </section>
+}
+
+// <Card title="Hello">...</Card> becomes
+// Card(CardProps { title: "Hello".into(), children: vec![...] })
 ```
 
-List rendering is designed around an explicit key (`key={item.id}`) so a
-future patching runtime can tell moved rows from changed rows. Until the
-parser and code generator are complete, write production-shaped experiments
-against the builder API or the counter example's supported subset, and open
-an issue with the `.rsx` you expected to work.
+Every parameter must be passed, including `children` if the component
+declares it. Parameter types must be named and owned (no `&T` or `impl T`).
+
+Control flow is written in braces and its blocks contain markup:
+
+```rust
+<ul>
+    {for item in items.iter() key={item.id} {
+        <li>{item.name.clone()}</li>
+    }}
+</ul>
+{if items.is_empty() {
+    <p>No items yet.</p>
+} else {
+    <p>{items.len()} items</p>
+}}
+{match status {
+    Status::Ready => <b>ready</b>,
+    Status::Failed => { <b>failed</b> <button>Retry</button> }
+}}
+```
+
+Markup can also appear inside Rust expressions, such as
+`{items.iter().map(|i| <li>{*i}</li>).collect::<Vec<_>>()}`.
 
 ### Style nodes
 
-`<style>` and `<style scoped>` are represented in the AST, and the runtime
+`<style>` compiles; `<style scoped>` is rejected for now. The runtime also
 has a `style_node(css)` builder plus an `inject_style(id, css)` helper.
 Scoped-style rewriting is not finished, so prefer ordinary classes and a
 stylesheet you control for anything beyond a demo.
@@ -253,21 +291,14 @@ in a `thread_local!` for exactly that reason.
 ```
 
 1. You write components in `.rsx` files.
-2. The intended compiler pipeline transpiles each template into plain Rust
-   that calls the runtime builder API. That pipeline is not complete yet:
-   the AST, spans, diagnostics and HTML-rule tables exist, while the lexer,
-   parser, analysis passes and code generator are still being implemented.
-   The counter example therefore carries a small, example-local transpiler
-   in its `build.rs` so the runtime can be exercised end to end today; it is
-   a demonstration harness, not the finished Rediv compiler.
+2. The compiler turns the markup into calls to the runtime builder API and
+   copies the rest of the file unchanged. Run it from `build.rs` for now; the
+   CLI build does not call it yet.
 3. Cargo compiles the generated Rust together with the runtime to
    WebAssembly; `wasm-bindgen` produces the JS glue that loads it.
 4. At runtime, a state change schedules the mounted component to render
-   again. The current mounter rebuilds the mounted root's DOM from the new
-   node tree and replaces its listeners and node refs; the diff types exist,
-   but fine-grained DOM patching is not wired into mounting yet. That is
-   simple and predictable for small components, and it is also the main
-   reason not to treat the current runtime as production-optimised.
+   again. The new node tree is compared with the old one and only what
+   changed is updated in the DOM.
 
 Because the generated code is ordinary Rust, compiler errors point at real
 Rust types — and you can always drop down to the builder API (`el`, `text`,
@@ -580,9 +611,9 @@ An honest snapshot for 0.3.0:
 
 | Part              | State                                                                 |
 |-------------------|-----------------------------------------------------------------------|
-| `.rsx` compiler   | AST, spans, diagnostics, source-map types and HTML-rule tables exist; lexer, parser, most analysis and codegen are not implemented yet |
-| Browser runtime   | Elements, full-root re-rendering, state, effects and events work; diff/patch, hydration and several helpers are incomplete |
-| CLI               | Argument parsing with flags and per-command help, project discovery, config loading, doctor, clean, fmt forwarding, WASM build/bindgen/assets, and a live server (`dev`/`serve`/`preview`) with file watching, rebuilds, live reload and an error overlay; RSX transpilation and a complete scaffold are not finished |
+| `.rsx` compiler   | Elements, attributes, components with props, fragments and `if`/`for`/`match` compile; scoped styles, type and accessibility analysis, and source maps are not implemented |
+| Browser runtime   | Elements, in-place DOM updates, hydration, state, effects and events work; tested with jsdom, not yet across real browsers |
+| CLI               | Argument parsing with flags and per-command help, project discovery, config loading, doctor, clean, fmt forwarding, WASM build/bindgen/assets, and a live server (`dev`/`serve`/`preview`) with file watching, rebuilds, live reload and an error overlay; `.rsx` transpilation is not wired into builds and the scaffold is not complete |
 | Tauri / desktop   | Integration modules exist; treat as experimental                      |
 | VS Code extension | Highlighting, snippets and completions run from source; not published |
 | crates.io         | Not published yet — depend on the repository by path or git           |
@@ -638,10 +669,8 @@ usual rules apply unchanged:
 - Give every interactive element an accessible name; use `aria-label` only
   when visible text cannot do the job, as in the counter's icon button.
 - Announce changing values that matter with `aria-live`, and do not move
-  focus on re-render — remember the current runtime rebuilds the mounted
-  root, so focus inside it can be lost when state changes. That limitation
-  matters for forms and is a reason to test with a keyboard, not only a
-  mouse.
+  focus on re-render. Give list items a `key` so a focused row is not
+  swapped for another, and test forms with a keyboard, not only a mouse.
 - Keep colour contrast, visible focus styles and reduced-motion handling
   in your stylesheet; the runtime does not inject a theme.
 
@@ -673,9 +702,9 @@ nothing currently warns you about a missing label or an invalid nesting.
 There are no published benchmarks yet, and the current design trades
 simplicity for speed in known places:
 
-- a state change re-renders the mounted component and rebuilds its root DOM
-  instead of patching only what changed;
-- listeners are recreated with the tree rather than delegated globally;
+- a state change re-runs the whole mounted component, even though only the
+  differences reach the DOM;
+- listeners are attached per element rather than delegated globally;
 - `State::get()` clones the value, so keep state values small or wrap large
   data so cloning is cheap.
 
@@ -689,19 +718,18 @@ this README as tied to the commit and hardware that produced them.
 
 Near-term work, roughly in dependency order:
 
-1. Finish the `.rsx` compiler: lexer, parser, analysis and code generation
-   against the existing AST, with diagnostics that point at the source.
+1. Add scoped styles, analysis passes and source maps to the `.rsx`
+   compiler, so type errors point at the template.
 2. Wire transpilation into the CLI build and dev pipeline so `rediv build`
    compiles templates instead of only bundling a WASM binary.
-3. Replace full-root rebuilding with diff/patch rendering that preserves
-   focus, selection and uncontrolled form state.
+3. Test the runtime in real browsers.
 4. Fill in the integration tests and benchmarks whose files are currently
    empty, so behaviour claims are backed by executable checks.
 5. Complete the scaffold, router, forms and Tauri paths, then
    publish to crates.io and the VS Code Marketplace when the API is ready
    to be depended on.
 
-Non-goals for now: server-side rendering and hydration as a headline
+Non-goals for now: server-side rendering as a headline
 feature, a JavaScript compatibility layer, a component library, and
 guaranteeing API stability before 1.0.0. Proposals in those areas are still
 welcome as issues — they just need design discussion before code.
@@ -728,16 +756,13 @@ No JavaScript framework or npm build step is involved. You need Rust, the
 `rediv doctor` checks the last two.
 
 **Does `.rsx` compile today?**
-The counter example compiles its template through a small example-local
-transpiler in `build.rs`. The general compiler in `src/compiler/` has its
-AST, spans, diagnostics and HTML tables, but the lexer, parser and code
-generator are still being written, and the CLI transpiler reports that
-honestly instead of pretending.
+Yes, when you run the compiler from a `build.rs` (see the
+[syntax guide](#rsx-syntax-guide)). `rediv build` does not run it yet, and
+type errors point at the generated Rust rather than the template.
 
-**Why did my input lose focus / value after typing?**
-Because the mounted root is rebuilt on re-render today. Controlled inputs
-should round-trip their value through state (`bind_value`), and even then
-focus preservation is a known limitation until patching lands.
+**Do inputs keep focus across re-renders?**
+Elements that stay in place are updated rather than replaced. Give list
+items a `key` so they keep their identity when the list changes order.
 
 **Can I use Rediv without templates?**
 Yes — the builder API (`el`, `text`, `fragment`, …) is public and is what

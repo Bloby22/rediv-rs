@@ -12,6 +12,10 @@ so it can be spotted at a glance.
 
 ### Added
 
+- The `.rsx` compiler (`rediv::compiler::parser::transpile`): elements,
+  attributes, events, spread, `#[component]` props, fragments, `if`, `for`,
+  `match`, `<style>` and `<script>`, with errors at line and column. The CLI
+  transpile stage uses it; `rediv build` does not call that stage yet.
 - `<script>` is recognised in `.rsx` as a raw-text element: the
   JavaScript body is never parsed as markup or Rust (`<` and braces
   stay untouched), the AST carries it as `Node::Script`, the runtime

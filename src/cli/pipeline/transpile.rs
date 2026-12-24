@@ -2,18 +2,17 @@
 
 use std::path::Path;
 
-use crate::error::Result;
+use crate::compiler::parser;
+use crate::error::{Error, Result};
 
-pub fn transpile(_input: &Path, _output: &Path) -> Result<()> {
-    let source = std::fs::read_to_string(_input)?;
-    if source.contains('<') {
-        return Err(crate::error::Error::new(
-            "RSX transpilation is not available until the compiler parser is implemented",
-        ));
-    }
-    if let Some(parent) = _output.parent() {
+pub fn transpile(input: &Path, output: &Path) -> Result<()> {
+    let source = std::fs::read_to_string(input)?;
+    let code = parser::transpile(&source).map_err(|diagnostic| {
+        Error::new(diagnostic.render(&input.display().to_string(), &source))
+    })?;
+    if let Some(parent) = output.parent() {
         std::fs::create_dir_all(parent)?;
     }
-    std::fs::write(_output, source)?;
+    std::fs::write(output, code)?;
     Ok(())
 }
