@@ -21,11 +21,17 @@ so it can be spotted at a glance.
   `el("script").attr("src", url)`.
 - Runtime: `El` implements `IntoNode`, so `.child(el("br"))` works without
   `.build()`.
+- Runtime: `use_effect_with` (dependencies and cleanup) and `use_memo`.
+- Runtime: `Signal` and `Store` re-render the components that read them.
+- State: `use_atom_value` and `use_selector` hooks.
 - Sass: `str-slice`, `str-insert` and `str-index`.
 - A CI workflow; the `just`, `task` and pre-commit checks now cover the
   whole workspace, including a `wasm32` build of the full SDK.
 
 ### Fixed
+
+- Runtime: `use_ref` keeps its value across re-renders instead of creating a
+  new one each time.
 
 - Runtime: `mount_component` now updates only the DOM nodes that changed
   instead of rebuilding the whole root, so focus and typed values survive a
@@ -56,6 +62,9 @@ so it can be spotted at a glance.
   only replace the whole root.
 
 ### Changed
+
+- `use_future` spawns only on the first render, not on every one, and
+  `use_ref` requires `T: 'static`.
 
 - `util::slugify` transliterates accented Latin letters to ASCII
   (`"Krásná neděle"` now gives `"krasna-nedele"`, previously

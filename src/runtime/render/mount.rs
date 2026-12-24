@@ -39,6 +39,8 @@ impl MountedApp {
 
 impl Drop for MountedApp {
     fn drop(&mut self) {
+        // Effects are undone while the DOM they may refer to still exists.
+        self._hooks.run_cleanups();
         // Clear the DOM before dropping the listeners (`blur` may fire).
         self.root.set_inner_html("");
         if let Ok(mut tree) = self.tree.try_borrow_mut() {

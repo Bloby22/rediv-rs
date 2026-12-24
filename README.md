@@ -440,7 +440,7 @@ Everything below is re-exported from `rediv::prelude` on the WASM target:
 | Elements   | `Element`, `Node`, `el`, `text`, `fragment`, `keyed`, `style_node`     |
 | Components | `Component`, `Props`, `Children`, `mount`, `mount_component`           |
 | State      | `use_state` / `State`, `Signal`, `Store`, `Memo`                       |
-| Hooks      | `use_effect`, `use_future`, `use_ref`, `node_ref`                      |
+| Hooks      | `use_effect`, `use_effect_with`, `use_memo`, `use_future`, `use_ref`, `node_ref`                      |
 | Context    | `provide_context`, `use_context`                                       |
 | Events     | `EventOpts` plus delegated mouse, keyboard and input handling          |
 
@@ -464,21 +464,21 @@ change the type stored at a hook position between renders — the hook
 context panics with the position when that happens, because silently
 reinterpreting the slot would be worse.
 
-`use_effect(effect)` queues a one-shot effect to run after the render that
-registered it. There is no dependency array and no cleanup return value
-yet, so write effects that are safe to run after every render that reaches
-them, and guard one-time work yourself if it must happen once.
-`use_future(future)` spawns a future on the browser's local executor with
-`wasm-bindgen-futures`; it does not suspend rendering or provide a loading
-state. `use_ref(value)` returns an `Rc<RefCell<T>>` for mutable values that
-should not trigger a render, and `node_ref()` gives a handle that the
+`use_effect(effect)` runs after every render that reaches it.
+`use_effect_with(deps, effect)` runs after the first render and again only
+when `deps` change; the closure the effect returns is its cleanup, called
+before the next run and on unmount. `use_memo(deps, compute)` caches a value
+until `deps` change. `use_future(future)` spawns a future once, on the first
+render, with `wasm-bindgen-futures`; it does not suspend rendering or provide
+a loading state. `use_ref(value)` returns an `Rc<RefCell<T>>` that survives
+re-renders without triggering them, and `node_ref()` gives a handle that the
 runtime fills with the DOM element and clears when it leaves the tree.
 
-`Signal<T>` and `Store<T>` are cloneable shared-value containers, and
-`Memo<T>` currently computes its value once at construction. They do **not**
-subscribe components to changes today: changing a signal or store does not
-by itself re-render anything. Use `use_state` for values the UI must react
-to, and treat the others as plain shared storage until reactivity lands.
+`Signal<T>` and `Store<T>` are cloneable shared values. A component that
+reads one while rendering (`get()` or `with()`) is re-rendered when it is
+written. Create them once, outside the component or in a hook, so they are
+not replaced on each render. `Memo<T>` computes its value once at
+construction; use `use_memo` for a value that follows its inputs.
 
 ## Forms, styling, routing and context
 
