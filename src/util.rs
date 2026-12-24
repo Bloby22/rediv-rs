@@ -36,30 +36,78 @@ pub fn classes<'a>(entries: impl IntoIterator<Item = (bool, &'a str)>) -> String
 ///
 /// ASCII letters and digits are kept, every run of other characters
 /// becomes a single `-`, and leading or trailing dashes are removed.
-/// Accented letters are not transliterated; they act as separators,
-/// so `"Krásná neděle"` becomes `"kr-sn-ned-le"`.
+/// Accented Latin letters are transliterated to ASCII, so
+/// `"Krásná neděle"` becomes `"krasna-nedele"`, whether the accents
+/// are precomposed or combining marks. Other scripts, such as
+/// Cyrillic or Greek, act as separators.
 ///
 /// ```
 /// use rediv::util::slugify;
 ///
 /// assert_eq!(slugify("Hello, Rediv World!"), "hello-rediv-world");
 /// assert_eq!(slugify("  --Already--slugged--  "), "already-slugged");
+/// assert_eq!(slugify("Žluťoučký kůň"), "zlutoucky-kun");
 /// ```
 pub fn slugify(title: &str) -> String {
     let mut slug = String::with_capacity(title.len());
     let mut pending_dash = false;
     for character in title.chars() {
-        if character.is_ascii_alphanumeric() {
-            if pending_dash && !slug.is_empty() {
-                slug.push('-');
-            }
-            pending_dash = false;
-            slug.push(character.to_ascii_lowercase());
+        // Combining accents belong to the letter before them.
+        if matches!(character, '\u{0300}'..='\u{036f}') {
+            continue;
+        }
+        let mut buffer = [0; 4];
+        let ascii = if character.is_ascii_alphanumeric() {
+            &*character.encode_utf8(&mut buffer)
+        } else if let Some(replacement) = transliterate(character) {
+            replacement
         } else {
             pending_dash = true;
+            continue;
+        };
+        if pending_dash && !slug.is_empty() {
+            slug.push('-');
         }
+        pending_dash = false;
+        slug.extend(ascii.chars().map(|c| c.to_ascii_lowercase()));
     }
     slug
+}
+
+/// The ASCII spelling of an accented or special Latin letter.
+fn transliterate(character: char) -> Option<&'static str> {
+    Some(match character {
+        'à' | 'À' | 'á' | 'Á' | 'â' | 'Â' | 'ã' | 'Ã' | 'ä' | 'Ä' | 'å' | 'Å' | 'ā' | 'Ā' | 'ă'
+        | 'Ă' | 'ą' | 'Ą' => "a",
+        'ç' | 'Ç' | 'ć' | 'Ć' | 'ĉ' | 'Ĉ' | 'ċ' | 'Ċ' | 'č' | 'Č' => "c",
+        'ď' | 'Ď' | 'đ' | 'Đ' | 'ð' | 'Ð' => "d",
+        'è' | 'È' | 'é' | 'É' | 'ê' | 'Ê' | 'ë' | 'Ë' | 'ē' | 'Ē' | 'ĕ' | 'Ĕ' | 'ė' | 'Ė' | 'ę'
+        | 'Ę' | 'ě' | 'Ě' => "e",
+        'ĝ' | 'Ĝ' | 'ğ' | 'Ğ' | 'ġ' | 'Ġ' | 'ģ' | 'Ģ' => "g",
+        'ĥ' | 'Ĥ' | 'ħ' | 'Ħ' => "h",
+        'ì' | 'Ì' | 'í' | 'Í' | 'î' | 'Î' | 'ï' | 'Ï' | 'ĩ' | 'Ĩ' | 'ī' | 'Ī' | 'ĭ' | 'Ĭ' | 'į'
+        | 'Į' | 'ı' => "i",
+        'ĵ' | 'Ĵ' => "j",
+        'ķ' | 'Ķ' => "k",
+        'ĺ' | 'Ĺ' | 'ļ' | 'Ļ' | 'ľ' | 'Ľ' | 'ŀ' | 'Ŀ' | 'ł' | 'Ł' => "l",
+        'ñ' | 'Ñ' | 'ń' | 'Ń' | 'ņ' | 'Ņ' | 'ň' | 'Ň' | 'ŋ' | 'Ŋ' => "n",
+        'ò' | 'Ò' | 'ó' | 'Ó' | 'ô' | 'Ô' | 'õ' | 'Õ' | 'ö' | 'Ö' | 'ø' | 'Ø' | 'ō' | 'Ō' | 'ŏ'
+        | 'Ŏ' | 'ő' | 'Ő' => "o",
+        'ŕ' | 'Ŕ' | 'ŗ' | 'Ŗ' | 'ř' | 'Ř' => "r",
+        'ś' | 'Ś' | 'ŝ' | 'Ŝ' | 'ş' | 'Ş' | 'š' | 'Š' | 'ș' | 'Ș' => "s",
+        'ţ' | 'Ţ' | 'ť' | 'Ť' | 'ŧ' | 'Ŧ' | 'ț' | 'Ț' => "t",
+        'ù' | 'Ù' | 'ú' | 'Ú' | 'û' | 'Û' | 'ü' | 'Ü' | 'ũ' | 'Ũ' | 'ū' | 'Ū' | 'ŭ' | 'Ŭ' | 'ů'
+        | 'Ů' | 'ű' | 'Ű' | 'ų' | 'Ų' => "u",
+        'ŵ' | 'Ŵ' => "w",
+        'ý' | 'Ý' | 'ÿ' | 'Ÿ' | 'ŷ' | 'Ŷ' => "y",
+        'ź' | 'Ź' | 'ż' | 'Ż' | 'ž' | 'Ž' => "z",
+        'İ' => "i",
+        'æ' | 'Æ' => "ae",
+        'œ' | 'Œ' => "oe",
+        'ß' | 'ẞ' => "ss",
+        'þ' | 'Þ' => "th",
+        _ => return None,
+    })
 }
 
 /// Escape the characters that are special in HTML text and attributes.

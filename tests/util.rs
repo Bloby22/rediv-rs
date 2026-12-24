@@ -21,6 +21,15 @@ fn slugify_lowercases_and_dashes_separators() {
 }
 
 #[test]
+fn slugify_transliterates_accented_latin_letters() {
+    assert_eq!(slugify("Krásná neděle"), "krasna-nedele");
+    assert_eq!(slugify("PŘÍLIŠ ŽLUŤOUČKÝ"), "prilis-zlutoucky");
+    assert_eq!(slugify("Straße in Łódź"), "strasse-in-lodz");
+    assert_eq!(slugify("Cre\u{0301}me"), "creme");
+    assert_eq!(slugify("Привет"), "");
+}
+
+#[test]
 fn escape_html_escapes_markup_and_quotes() {
     assert_eq!(
         escape_html("<b>\"Tom & Jerry's\"</b>"),
