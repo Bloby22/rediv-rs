@@ -1,5 +1,7 @@
 //! Turning markup nodes into calls to the runtime builder API.
 
+pub mod scoped;
+
 use crate::compiler::ast::*;
 
 const RT: &str = "::rediv::runtime";

@@ -33,6 +33,7 @@ pub fn transpile(source: &str) -> Result<String, Diagnostic> {
         source,
         pos: 0,
         depth: 0,
+        component: None,
     };
     let code = parser.rust(&[])?;
     if parser.pos < source.len() {
@@ -45,6 +46,17 @@ struct Parser<'a> {
     source: &'a str,
     pos: usize,
     depth: usize,
+    /// The `#[component]` being parsed.
+    component: Option<Scope>,
+}
+
+/// What `<style scoped>` needs to know about the surrounding component.
+#[derive(Default)]
+struct Scope {
+    /// The CSS of each scoped style found so far.
+    css: Vec<String>,
+    /// Set on the second pass, once there is known to be a scoped style.
+    marker: Option<String>,
 }
 
 impl<'a> Parser<'a> {
@@ -223,7 +235,7 @@ impl<'a> Parser<'a> {
             return Ok(Node::Fragment(Fragment { children, span }));
         }
         let tag = self.name().to_string();
-        let attrs = self.attrs()?;
+        let mut attrs = self.attrs()?;
         let component = is_component_path(&tag);
         let closed = self.eat("/>");
         if !closed {
@@ -243,17 +255,8 @@ impl<'a> Parser<'a> {
             };
             if tag == "script" {
                 Node::Script(ScriptNode { attrs, code, span })
-            } else if attrs.is_empty() {
-                Node::Style(StyleNode {
-                    css: code,
-                    scoped: false,
-                    span,
-                })
             } else {
-                return Err(Diagnostic::error(
-                    "attributes on <style>, including `scoped`, are not supported yet",
-                    span,
-                ));
+                self.style(&attrs, code, span)?
             }
         } else {
             let children = if closed || void {
@@ -267,6 +270,15 @@ impl<'a> Parser<'a> {
                 self.close(&tag)?;
                 children
             };
+            if let Some(marker) = self.component.as_ref().and_then(|c| c.marker.as_ref())
+                && !component
+            {
+                attrs.push(Attr::Named {
+                    name: marker.clone(),
+                    value: AttrValue::Str(String::new()),
+                    span,
+                });
+            }
             if component {
                 Node::Component(ComponentCall {
                     path: tag,
@@ -285,6 +297,42 @@ impl<'a> Parser<'a> {
         };
         self.depth -= 1;
         Ok(node)
+    }
+
+    fn style(&mut self, attrs: &[Attr], css: String, span: Span) -> Parsed<Node> {
+        let scoped = match attrs {
+            [] => false,
+            [
+                Attr::Named {
+                    name,
+                    value: AttrValue::None,
+                    ..
+                },
+            ] if name == "scoped" => true,
+            _ => {
+                return Err(Diagnostic::error(
+                    "`scoped` is the only attribute <style> takes",
+                    span,
+                ));
+            }
+        };
+        if !scoped {
+            return Ok(Node::Style(StyleNode { css, scoped, span }));
+        }
+        let Some(component) = self.component.as_mut() else {
+            return Err(Diagnostic::error(
+                "<style scoped> must be inside a #[component] function",
+                span,
+            ));
+        };
+        component.css.push(css.clone());
+        let css = match &component.marker {
+            Some(marker) => codegen::scoped::scope(&css, marker)
+                .map_err(|message| Diagnostic::error(message, span))?,
+            // Thrown away: the component is parsed again with a marker.
+            None => css,
+        };
+        Ok(Node::Style(StyleNode { css, scoped, span }))
     }
 
     fn close(&mut self, tag: &str) -> Parsed<()> {
@@ -619,7 +667,7 @@ impl<'a> Parser<'a> {
         }
         self.trivia();
         self.expect("{")?;
-        let body = self.rust(&[])?;
+        let body = self.component_body(&name, span)?;
         self.expect("}")?;
         Ok(codegen::component(&Component {
             attrs,
@@ -632,6 +680,31 @@ impl<'a> Parser<'a> {
             body: vec![Part::Rust(RustChunk { code: body, span })],
             span,
         }))
+    }
+
+    /// The body of a component. Elements written before a `<style scoped>`
+    /// need its marker too, so a body with one is parsed a second time.
+    fn component_body(&mut self, name: &str, span: Span) -> Parsed<String> {
+        if self.component.is_some() {
+            return Err(Diagnostic::error(
+                "a #[component] cannot be defined inside another",
+                span,
+            ));
+        }
+        let start = self.pos;
+        self.component = Some(Scope::default());
+        let mut body = self.rust(&[])?;
+        let css = self.component.take().unwrap_or_default().css;
+        if !css.is_empty() {
+            self.pos = start;
+            self.component = Some(Scope {
+                marker: Some(codegen::scoped::marker(name, &css)),
+                css: Vec::new(),
+            });
+            body = self.rust(&[])?;
+            self.component = None;
+        }
+        Ok(body)
     }
 
     /// A parameter type, up to the `,` or `)` after it.

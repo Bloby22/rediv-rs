@@ -91,3 +91,43 @@ fn absurd_nesting_is_an_error_not_a_crash() {
         assert!(transpile(&source).is_err());
     }
 }
+
+#[test]
+fn scoped_styles_mark_the_component_and_its_selectors() {
+    let out = ok("#[component]\nfn A() -> Element {\n<div><style scoped>\n\
+                  .x > p:hover, a::before { color: red }\n\
+                  /* c, { */ @media (max-width: 1px) { b { content: \"},\" } }\n\
+                  @keyframes k { from { top: 0 } }\n\
+                  </style>{if true { <p/> }}<Child/></div>\n}\nfn plain() { <p/> }");
+    let marker = &out[out.find("data-r-").expect("marker")..][..15];
+    for part in [
+        format!(".x > p:hover[{marker}], a[{marker}]::before {{"),
+        format!("b[{marker}] {{"),
+        "@keyframes k { from { top: 0 } }".to_string(),
+        "Child()".to_string(),
+    ] {
+        assert!(
+            out.replace("\\\"", "\"")
+                .replace("\\n", "\n")
+                .contains(&part),
+            "{part}: {out}"
+        );
+    }
+    // `div` and `p` carry it; the plain function's `p` does not.
+    assert_eq!(
+        out.matches(&format!(".attr(\"{marker}\", \"\")")).count(),
+        2,
+        "{out}"
+    );
+}
+
+#[test]
+fn scoped_style_mistakes() {
+    for source in [
+        "fn f() { <style scoped>a{}</style> }",
+        "#[component]\nfn A() { <style scoped>a {</style> }",
+        "#[component]\nfn A() { <style media=\"x\">a{}</style> }",
+    ] {
+        assert!(transpile(source).is_err(), "{source}");
+    }
+}

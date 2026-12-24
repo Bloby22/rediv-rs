@@ -236,10 +236,21 @@ Markup can also appear inside Rust expressions, such as
 
 ### Style nodes
 
-`<style>` compiles; `<style scoped>` is rejected for now. The runtime also
+`<style>` adds its CSS as written. Inside a `#[component]`,
+`<style scoped>` limits it to the elements that component writes, not those
+of child components:
+
+```rust
+<div class="card">
+    <style scoped>
+        .card > p { color: teal }
+    </style>
+    <p>Only this component's paragraphs.</p>
+</div>
+```
+
+The runtime also
 has a `style_node(css)` builder plus an `inject_style(id, css)` helper.
-Scoped-style rewriting is not finished, so prefer ordinary classes and a
-stylesheet you control for anything beyond a demo.
 
 ## The builder API without `.rsx`
 
@@ -613,7 +624,7 @@ An honest snapshot for 0.3.0:
 
 | Part              | State                                                                 |
 |-------------------|-----------------------------------------------------------------------|
-| `.rsx` compiler   | Elements, attributes, components with props, fragments and `if`/`for`/`match` compile; scoped styles, type and accessibility analysis, and source maps are not implemented |
+| `.rsx` compiler   | Elements, attributes, components with props, fragments and `if`/`for`/`match` compile; type and accessibility analysis, and source maps are not implemented |
 | Browser runtime   | Elements, in-place DOM updates, hydration, state, effects and events work; tested with jsdom, not yet across real browsers |
 | CLI               | Argument parsing with flags and per-command help, project discovery, config loading, doctor, clean, fmt forwarding, WASM build/bindgen/assets, and a live server (`dev`/`serve`/`preview`) with file watching, rebuilds, live reload and an error overlay; all templates produce the same starter app |
 | Tauri / desktop   | Integration modules exist; treat as experimental                      |
@@ -720,7 +731,7 @@ this README as tied to the commit and hardware that produced them.
 
 Near-term work, roughly in dependency order:
 
-1. Add scoped styles, analysis passes and source maps to the `.rsx`
+1. Add analysis passes and source maps to the `.rsx`
    compiler, so type errors point at the template.
 2. Test the runtime in real browsers.
 3. Fill in the integration tests and benchmarks whose files are currently

@@ -14,7 +14,7 @@ so it can be spotted at a glance.
 
 - The `.rsx` compiler (`rediv::compiler::parser::transpile`): elements,
   attributes, events, spread, `#[component]` props, fragments, `if`, `for`,
-  `match`, `<style>` and `<script>`, with errors at line and column.
+  `match`, `<style>`, `<style scoped>` and `<script>`, with errors at line and column.
 - `rediv::compiler::build::rsx()` and `include_rsx!` compile a crate's
   templates from `build.rs`, so `rediv build` and `rediv dev` handle `.rsx`.
 - `rediv init` now creates a runnable browser app.
