@@ -38,6 +38,8 @@ so it can be spotted at a glance.
 
 ### Fixed
 
+- Live server: a reload or error event sent right after a browser connected,
+  or a file edited right after the server started, is no longer lost.
 - Runtime: `use_ref` keeps its value across re-renders instead of creating a
   new one each time.
 
