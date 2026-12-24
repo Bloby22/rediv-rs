@@ -24,6 +24,8 @@ so it can be spotted at a glance.
 - Runtime: `use_effect_with` (dependencies and cleanup) and `use_memo`.
 - Runtime: `Signal` and `Store` re-render the components that read them.
 - State: `use_atom_value` and `use_selector` hooks.
+- Runtime: `hydrate_component`, and `hydrate` now adopts the existing HTML
+  instead of appending a second copy.
 - Sass: `str-slice`, `str-insert` and `str-index`.
 - A CI workflow; the `just`, `task` and pre-commit checks now cover the
   whole workspace, including a `wasm32` build of the full SDK.
