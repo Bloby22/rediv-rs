@@ -126,26 +126,28 @@ whole framework is finished.
 
 ## `.rsx` syntax guide
 
-This is what the compiler accepts. It is called from a `build.rs` (or
-through the CLI's transpile stage); `rediv build` does not run it yet.
+This is what the compiler accepts. Cargo compiles your templates through a
+build script, so `cargo build`, `rediv build` and `rediv dev` all do it.
+`rediv init` sets this up for you:
 
 ```rust
-// build.rs — needs rediv with the `compiler` feature as a build-dependency
-let source = std::fs::read_to_string("src/ui.rsx")?;
-let code = rediv::compiler::parser::transpile(&source)
-    .map_err(|e| e.render("src/ui.rsx", &source))?;
-let out = std::env::var("OUT_DIR")?;
-std::fs::write(format!("{out}/ui.rs"), code)?;
-```
-
-```rust
-// lib.rs
-mod ui {
-    include!(concat!(env!("OUT_DIR"), "/ui.rs"));
+// build.rs — with rediv (feature `compiler`) under [build-dependencies]
+fn main() {
+    rediv::compiler::build::rsx();
 }
 ```
 
-Errors in the markup are reported with their line and column.
+```rust
+// src/lib.rs
+mod app {
+    rediv::include_rsx!("app.rsx"); // path under src/
+}
+```
+
+A template is included into a module, so it cannot start with `//!` or
+`#![...]`, and `mod other;` inside it will not find its file; declare
+modules from `.rs` files. Errors in the markup are reported with their line
+and column.
 
 ### Elements and text
 
@@ -274,7 +276,7 @@ in a `thread_local!` for exactly that reason.
 ## How it works
 
 ```text
-  src/main.rsx
+  src/app.rsx
        │
        ▼
   ┌─────────────┐   lexer → parser → analysis → code generation
@@ -292,8 +294,8 @@ in a `thread_local!` for exactly that reason.
 
 1. You write components in `.rsx` files.
 2. The compiler turns the markup into calls to the runtime builder API and
-   copies the rest of the file unchanged. Run it from `build.rs` for now; the
-   CLI build does not call it yet.
+   copies the rest of the file unchanged. Cargo runs it from the project's
+   build script.
 3. Cargo compiles the generated Rust together with the runtime to
    WebAssembly; `wasm-bindgen` produces the JS glue that loads it.
 4. At runtime, a state change schedules the mounted component to render
@@ -424,7 +426,7 @@ Server commands (`dev`, `serve`, `preview`) accept `--host <host>`,
 
 ```toml
 name = "my-app"
-entry = "src/main.rsx"
+entry = "src/app.rsx"
 host = "127.0.0.1"
 port = 8080
 ```
@@ -543,7 +545,7 @@ are `name`, `entry`, `host` and `port`:
 
 ```toml
 name = "my-app"
-entry = "src/main.rsx"
+entry = "src/app.rsx"
 ```
 
 Unknown keys are ignored, comments start with `#`, and malformed lines are
@@ -554,10 +556,10 @@ What the commands produce today:
 
 | Command | Output / side effects |
 |---------|-----------------------|
-| `rediv init [path]` | Creates `rediv.toml`, `Cargo.toml`, `src/main.rs`, `src/main.rsx` and `public/index.html`; refuses to overwrite existing files. The scaffold is a starting point, not a complete runnable app yet. |
+| `rediv init [path]` | Creates a runnable counter app (`rediv.toml`, `Cargo.toml`, `build.rs`, `src/lib.rs`, `src/app.rsx`, `public/index.html`); refuses to overwrite existing files. |
 | `rediv doctor` | Checks that the `wasm32-unknown-unknown` target is installed and `wasm-bindgen` is on `PATH`. |
 | `rediv check` | Ensures the WASM target exists, then runs `cargo check` in the project root. |
-| `rediv build [path]` | Builds the WASM binary (release by default, `--debug` for the dev profile), runs `wasm-bindgen --target web` into `dist/pkg/`, copies the project/`public/` `index.html` pointed at the bundle (or generates one), copies `public/` assets, and reports file sizes. Output is staged and replaced only on success; `--out-dir`, `--package`, `--features`, `--wasm-opt` and `--no-clean` are supported. It does not transpile `.rsx` yet. |
+| `rediv build [path]` | Builds the WASM binary (release by default, `--debug` for the dev profile), runs `wasm-bindgen --target web` into `dist/pkg/`, copies the project/`public/` `index.html` pointed at the bundle (or generates one), copies `public/` assets, and reports file sizes. Output is staged and replaced only on success; `--out-dir`, `--package`, `--features`, `--wasm-opt` and `--no-clean` are supported. `.rsx` files are compiled by the project's build script; it warns if there are templates but no `build.rs`. |
 | `rediv dev` | Runs the build, serves `dist/` (default `127.0.0.1:8080`) with SPA fallback, watches sources, rebuilds on change and live-reloads the browser; a failed rebuild shows an error overlay. `--no-build` serves the existing `dist/`, `--no-reload` disables watching and injection. |
 | `rediv serve [directory]` | Serves a directory (default: project `dist/`, else a folder containing `index.html`) without building; watches it and live-reloads on change. |
 | `rediv preview [directory]` | Like `serve`, but without watching unless `--watch` is given. |
@@ -613,7 +615,7 @@ An honest snapshot for 0.3.0:
 |-------------------|-----------------------------------------------------------------------|
 | `.rsx` compiler   | Elements, attributes, components with props, fragments and `if`/`for`/`match` compile; scoped styles, type and accessibility analysis, and source maps are not implemented |
 | Browser runtime   | Elements, in-place DOM updates, hydration, state, effects and events work; tested with jsdom, not yet across real browsers |
-| CLI               | Argument parsing with flags and per-command help, project discovery, config loading, doctor, clean, fmt forwarding, WASM build/bindgen/assets, and a live server (`dev`/`serve`/`preview`) with file watching, rebuilds, live reload and an error overlay; `.rsx` transpilation is not wired into builds and the scaffold is not complete |
+| CLI               | Argument parsing with flags and per-command help, project discovery, config loading, doctor, clean, fmt forwarding, WASM build/bindgen/assets, and a live server (`dev`/`serve`/`preview`) with file watching, rebuilds, live reload and an error overlay; all templates produce the same starter app |
 | Tauri / desktop   | Integration modules exist; treat as experimental                      |
 | VS Code extension | Highlighting, snippets and completions run from source; not published |
 | crates.io         | Not published yet — depend on the repository by path or git           |
@@ -720,12 +722,10 @@ Near-term work, roughly in dependency order:
 
 1. Add scoped styles, analysis passes and source maps to the `.rsx`
    compiler, so type errors point at the template.
-2. Wire transpilation into the CLI build and dev pipeline so `rediv build`
-   compiles templates instead of only bundling a WASM binary.
-3. Test the runtime in real browsers.
-4. Fill in the integration tests and benchmarks whose files are currently
+2. Test the runtime in real browsers.
+3. Fill in the integration tests and benchmarks whose files are currently
    empty, so behaviour claims are backed by executable checks.
-5. Complete the scaffold, router, forms and Tauri paths, then
+4. Complete the router, forms and Tauri paths, then
    publish to crates.io and the VS Code Marketplace when the API is ready
    to be depended on.
 
@@ -756,9 +756,8 @@ No JavaScript framework or npm build step is involved. You need Rust, the
 `rediv doctor` checks the last two.
 
 **Does `.rsx` compile today?**
-Yes, when you run the compiler from a `build.rs` (see the
-[syntax guide](#rsx-syntax-guide)). `rediv build` does not run it yet, and
-type errors point at the generated Rust rather than the template.
+Yes, through a build script (see the
+[syntax guide](#rsx-syntax-guide)). Type errors point at the generated Rust rather than the template.
 
 **Do inputs keep focus across re-renders?**
 Elements that stay in place are updated rather than replaced. Give list

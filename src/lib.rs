@@ -19,3 +19,13 @@ pub mod tauri;
 
 #[cfg(all(feature = "desktop", not(target_arch = "wasm32")))]
 pub mod desktop;
+
+/// Include a template compiled by
+/// [`compiler::build::rsx`](https://github.com/rediv-rs/rediv-rs#rsx-syntax-guide),
+/// by its path under `src/`.
+#[macro_export]
+macro_rules! include_rsx {
+    ($path:literal) => {
+        include!(concat!(env!("OUT_DIR"), "/rsx/", $path, ".rs"));
+    };
+}

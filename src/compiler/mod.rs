@@ -1,4 +1,5 @@
 pub mod analyze;
+pub mod build;
 pub mod codegen;
 pub mod frontend;
 pub mod parser;
