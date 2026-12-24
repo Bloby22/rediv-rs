@@ -152,7 +152,11 @@ struct ExprParser<'a> {
     input: &'a str,
     tokens: Vec<Spanned>,
     pos: usize,
+    depth: usize,
 }
+
+/// Deepest allowed nesting of parentheses, brackets and unary operators.
+const MAX_NESTING: usize = 64;
 
 const RAW_FUNCTIONS: [&str; 6] = ["calc", "var", "env", "url", "attr", "counter"];
 
@@ -162,6 +166,7 @@ impl<'a> ExprParser<'a> {
             input,
             tokens: tokenize(input)?,
             pos: 0,
+            depth: 0,
         })
     }
 
@@ -218,6 +223,11 @@ impl<'a> ExprParser<'a> {
 
     fn parse_comma_list(&mut self) -> Result<Expr, Error> {
         let first = self.parse_space_list()?;
+        self.finish_comma_list(first)
+    }
+
+    /// The rest of a comma list whose first item is already parsed.
+    fn finish_comma_list(&mut self, first: Expr) -> Result<Expr, Error> {
         if !matches!(self.peek(), Token::Symbol(s) if s == ",") {
             return Ok(first);
         }
@@ -396,6 +406,17 @@ impl<'a> ExprParser<'a> {
     }
 
     fn parse_unary(&mut self) -> Result<Expr, Error> {
+        // Every nested expression passes through here.
+        if self.depth >= MAX_NESTING {
+            return Err(Error::message("expression nested too deeply"));
+        }
+        self.depth += 1;
+        let result = self.parse_unary_nested();
+        self.depth -= 1;
+        result
+    }
+
+    fn parse_unary_nested(&mut self) -> Result<Expr, Error> {
         match self.peek().clone() {
             Token::Symbol(s) if s == "-" || s == "+" => {
                 self.next();
@@ -559,29 +580,26 @@ impl<'a> ExprParser<'a> {
         if self.eat_symbol(")") {
             return Ok(Expr::List(Vec::new(), Separator::Comma));
         }
-        // Map? (key: value, …) — look ahead for a top-level colon after
-        // the first space-list item. Parse speculatively and rewind.
-        let saved = self.pos;
-        if let Ok(key) = self.parse_space_list() {
-            if self.eat_symbol(":") {
-                let mut pairs = Vec::new();
+        // Parse the first item once: parsing it again after a lookahead
+        // would double the work at every level of nesting.
+        let first = self.parse_space_list()?;
+        if self.eat_symbol(":") {
+            // A map: (key: value, …)
+            let value = self.parse_space_list()?;
+            let mut pairs = vec![(first, value)];
+            while self.eat_symbol(",") {
+                if self.eat_symbol(")") {
+                    return Ok(Expr::Map(pairs));
+                }
+                let key = self.parse_space_list()?;
+                self.expect_symbol(":")?;
                 let value = self.parse_space_list()?;
                 pairs.push((key, value));
-                while self.eat_symbol(",") {
-                    if self.eat_symbol(")") {
-                        return Ok(Expr::Map(pairs));
-                    }
-                    let key = self.parse_space_list()?;
-                    self.expect_symbol(":")?;
-                    let value = self.parse_space_list()?;
-                    pairs.push((key, value));
-                }
-                self.expect_symbol(")")?;
-                return Ok(Expr::Map(pairs));
             }
+            self.expect_symbol(")")?;
+            return Ok(Expr::Map(pairs));
         }
-        self.pos = saved;
-        let inner = self.parse_comma_list()?;
+        let inner = self.finish_comma_list(first)?;
         self.expect_symbol(")")?;
         Ok(Expr::Paren(Box::new(inner)))
     }

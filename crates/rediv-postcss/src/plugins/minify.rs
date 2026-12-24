@@ -63,9 +63,19 @@ const LENGTH_UNITS: [&str; 14] = [
 ];
 
 fn minify_value(prop: &str, value: &str) -> String {
-    let mut value = shorten_hex(value);
+    // Strings and `url()` are data, not CSS tokens: set them aside so no
+    // rewrite below can change them.
+    let (mut value, protected) = mask_literals(value);
+    value = shorten_hex(&value);
     value = shorten_color_keywords(&value);
-    value = strip_zero_units(&value);
+    // A unitless zero is invalid inside math functions, and a custom
+    // property may be substituted into one.
+    let in_math = ["calc(", "min(", "max(", "clamp("]
+        .iter()
+        .any(|name| value.to_ascii_lowercase().contains(name));
+    if !in_math && !prop.starts_with("--") {
+        value = strip_zero_units(&value);
+    }
     value = strip_leading_zero(&value);
     if prop == "font-weight" {
         value = match value.as_str() {
@@ -77,7 +87,78 @@ fn minify_value(prop: &str, value: &str) -> String {
     if matches!(prop, "margin" | "padding" | "inset" | "border-radius") {
         value = collapse_shorthand(&value);
     }
-    value
+    unmask_literals(&value, &protected)
+}
+
+/// Stands in for a masked literal. CSS input never carries NUL.
+const MASK: char = '\0';
+
+/// Replace every quoted string and `url(...)` with [`MASK`], returning the
+/// masked text and the literals in order of appearance.
+fn mask_literals(value: &str) -> (String, Vec<&str>) {
+    let mut masked = String::with_capacity(value.len());
+    let mut literals = Vec::new();
+    let mut i = 0;
+    while let Some(ch) = value[i..].chars().next() {
+        let rest = &value[i..];
+        let length = if ch == '"' || ch == '\'' {
+            Some(literal_length(rest, 1, ch))
+        } else if rest
+            .get(..4)
+            .is_some_and(|head| head.eq_ignore_ascii_case("url("))
+        {
+            Some(literal_length(rest, 4, ')'))
+        } else {
+            None
+        };
+        match length {
+            Some(length) => {
+                literals.push(&rest[..length]);
+                masked.push(MASK);
+                i += length;
+            }
+            None => {
+                masked.push(ch);
+                i += ch.len_utf8();
+            }
+        }
+    }
+    (masked, literals)
+}
+
+/// Bytes up to and including the first unescaped `end` at or after `from`,
+/// skipping over quoted text inside `url(...)`.
+fn literal_length(text: &str, from: usize, end: char) -> usize {
+    let mut escaped = false;
+    let mut quote = None;
+    for (index, ch) in text[from..].char_indices() {
+        if escaped {
+            escaped = false;
+        } else if ch == '\\' {
+            escaped = true;
+        } else if let Some(open) = quote {
+            if ch == open {
+                quote = None;
+            }
+        } else if ch == end {
+            return from + index + ch.len_utf8();
+        } else if ch == '"' || ch == '\'' {
+            quote = Some(ch);
+        }
+    }
+    text.len()
+}
+
+fn unmask_literals(masked: &str, literals: &[&str]) -> String {
+    let mut literals = literals.iter();
+    let mut out = String::with_capacity(masked.len());
+    for ch in masked.chars() {
+        match ch {
+            MASK => out.push_str(literals.next().copied().unwrap_or_default()),
+            _ => out.push(ch),
+        }
+    }
+    out
 }
 
 fn shorten_hex(value: &str) -> String {

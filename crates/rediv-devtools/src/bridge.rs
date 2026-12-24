@@ -31,14 +31,8 @@ pub fn inspect_node(node: &Node) -> NodeSnapshot {
     match node {
         Node::Empty => NodeSnapshot::new("empty", "(empty)"),
         Node::Text(content) => NodeSnapshot::new("text", content.clone()),
-        Node::Style(css) => {
-            let label = if css.chars().count() > 60 {
-                format!("{}…", css.chars().take(60).collect::<String>())
-            } else {
-                css.clone()
-            };
-            NodeSnapshot::new("style", label)
-        }
+        Node::Style(css) => NodeSnapshot::new("style", preview(css)),
+        Node::Script(code) => NodeSnapshot::new("script", preview(code)),
         Node::Fragment(children) => {
             let mut snapshot = NodeSnapshot::new("fragment", "(fragment)");
             snapshot.children = children.iter().map(inspect_node).collect();
@@ -135,4 +129,13 @@ pub fn summary_badge_node(session: &Devtools) -> Node {
             summary.tree_warnings + summary.budget_warnings + summary.warnings_and_errors,
         )))
         .build()
+}
+
+/// The first 60 characters of inline CSS or JavaScript, for a label.
+fn preview(source: &str) -> String {
+    if source.chars().count() > 60 {
+        format!("{}…", source.chars().take(60).collect::<String>())
+    } else {
+        source.to_string()
+    }
 }

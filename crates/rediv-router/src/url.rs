@@ -371,7 +371,12 @@ impl From<String> for Location {
 }
 
 fn strip_origin(input: &str) -> &str {
-    if let Some((_, rest)) = input.split_once("://") {
+    // Only a leading `scheme://` is an origin. A `://` further along, as
+    // in `/login?next=https://host`, belongs to the path or the query.
+    let origin = input
+        .split_once("://")
+        .filter(|(scheme, _)| is_scheme(scheme));
+    if let Some((_, rest)) = origin {
         match rest.find('/') {
             Some(index) => &rest[index..],
             None => "/",
@@ -379,6 +384,13 @@ fn strip_origin(input: &str) -> &str {
     } else {
         input
     }
+}
+
+fn is_scheme(text: &str) -> bool {
+    text.starts_with(|c: char| c.is_ascii_alphabetic())
+        && text
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '+' | '-' | '.'))
 }
 
 /// Whether a link target is external to the app: it has a scheme

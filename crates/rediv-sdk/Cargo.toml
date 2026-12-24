@@ -37,6 +37,10 @@ animation = ["dep:rediv-animation"]
 testing = ["dep:rediv-testing"]
 devtools = ["dep:rediv-devtools"]
 
+[[example]]
+name = "sdk_tour"
+required-features = ["core", "ui", "icons"]
+
 [dependencies]
 rediv = { path = "../..", optional = true }
 rediv-ui = { path = "../rediv-ui", optional = true }

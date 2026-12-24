@@ -618,13 +618,13 @@ pub fn pagination_range(current: u32, total: u32, sibling_count: u32) -> Vec<Pag
     let current = current.clamp(1, total);
     // Window around the current page, extended near the edges.
     let mut start = current.saturating_sub(sibling_count).max(1);
-    let mut end = (current + sibling_count).min(total);
-    let window = 2 * sibling_count + 3; // siblings + current + edge slack
+    let mut end = current.saturating_add(sibling_count).min(total);
+    let window = sibling_count.saturating_mul(2).saturating_add(3); // siblings + current + edge slack
     if start <= 3 {
         start = 1;
         end = end.max(window.min(total));
     }
-    if end + 2 >= total {
+    if end.saturating_add(2) >= total {
         end = total;
         start = start.min(total.saturating_sub(window - 1).max(1));
     }

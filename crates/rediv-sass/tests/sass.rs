@@ -189,3 +189,37 @@ fn keyframes_and_font_face_pass_through() {
         "{out}"
     );
 }
+
+#[test]
+fn runaway_recursion_is_an_error_not_a_stack_overflow() {
+    for source in [
+        "@function f($n) { @return f($n); } a { b: f(1); }",
+        "@mixin m { @include m; } a { @include m; }",
+    ] {
+        let error = rediv_sass::compile(source).expect_err("recursion must fail");
+        assert!(error.to_string().contains("recursion too deep"), "{error}");
+    }
+}
+
+#[test]
+fn string_functions_count_characters() {
+    let css = rediv_sass::compile(
+        "a { b: str-slice('čeština', 1, 3); c: str-slice(abcd, -2); \
+         d: str-insert('abcd', 'X', -1); e: str-index('čeština', 'št'); }",
+    )
+    .expect("valid scss")
+    .css;
+    for expected in ["b: \"češ\";", "c: cd;", "d: \"abcdX\";", "e: 3;"] {
+        assert!(css.contains(expected), "{expected} missing from {css}");
+    }
+}
+
+#[test]
+fn absurdly_deep_nesting_is_an_error_not_a_stack_overflow() {
+    let parens = format!("a {{ b: {}1{}; }}", "(".repeat(5000), ")".repeat(5000));
+    let blocks = format!("{}b: 1;{}", "a {".repeat(5000), "}".repeat(5000));
+    for source in [parens, blocks] {
+        let error = rediv_sass::compile(&source).expect_err("nesting must fail");
+        assert!(error.to_string().contains("nested too deeply"), "{error}");
+    }
+}

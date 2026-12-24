@@ -17,6 +17,7 @@
 //! [`prelude`] gathers the most common items:
 //!
 //! ```
+//! # #[cfg(all(feature = "core", feature = "ui"))] {
 //! use rediv_sdk::prelude::*;
 //!
 //! let button = ui::Button::new("Save").variant(ui::Variant::Primary);
@@ -24,6 +25,7 @@
 //!
 //! let slug = slugify("Hello, Rediv SDK!");
 //! assert_eq!(slug, "hello-rediv-sdk");
+//! # }
 //! ```
 //!
 //! Feature presets:
@@ -118,7 +120,7 @@ pub struct SdkModule {
 ///     .filter(|m| m.enabled)
 ///     .map(|m| m.feature)
 ///     .collect();
-/// assert!(enabled.contains(&"ui"));
+/// assert_eq!(enabled.contains(&"ui"), cfg!(feature = "ui"));
 /// ```
 pub fn modules() -> &'static [SdkModule] {
     &[
@@ -219,7 +221,7 @@ pub fn modules() -> &'static [SdkModule] {
 /// Whether a named SDK feature is compiled into this build.
 ///
 /// ```
-/// assert!(rediv_sdk::has_module("ui"));
+/// assert_eq!(rediv_sdk::has_module("ui"), cfg!(feature = "ui"));
 /// assert!(!rediv_sdk::has_module("i18n"));
 /// ```
 pub fn has_module(feature: &str) -> bool {

@@ -169,7 +169,7 @@ fn minify_shortens_values_and_output() {
         .unwrap();
     assert_eq!(
         out.css,
-        ".a{color:#fff;margin:0;opacity:.5;font-weight:700;width:calc(100% - 0)}"
+        ".a{color:#fff;margin:0;opacity:.5;font-weight:700;width:calc(100% - 0px)}"
     );
 }
 
@@ -199,4 +199,27 @@ fn preset_combines_the_common_transforms() {
     assert!(out.css.contains("-webkit-user-select"), "{}", out.css);
     assert!(out.css.contains("@media (max-width: 600px)"), "{}", out.css);
     assert!(out.warnings.is_empty(), "{:?}", out.warnings);
+}
+
+#[test]
+fn minify_leaves_literals_math_and_separators_intact() {
+    for (input, expected) in [
+        (
+            "a{content:\"white 0.5 0px #aabbcc\"}",
+            "a{content:\"white 0.5 0px #aabbcc\"}",
+        ),
+        (
+            "a{background:url(img-0.5.png) white}",
+            "a{background:url(img-0.5.png) #fff}",
+        ),
+        ("a{width:calc(100% - 0px)}", "a{width:calc(100% - 0px)}"),
+        ("a{--gap:0px}", "a{--gap:0px}"),
+        ("a{margin:var(--x) 0px}", "a{margin:var(--x) 0}"),
+    ] {
+        let output = rediv_postcss::Processor::new()
+            .use_plugin(rediv_postcss::MinifyPlugin::new())
+            .process(input)
+            .expect("valid css");
+        assert_eq!(output.css, expected, "{input}");
+    }
 }

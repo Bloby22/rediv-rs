@@ -442,3 +442,9 @@ fn tooltip_spec_and_wrap() {
     );
     assert!(wrapped.contains("role=\"tooltip\""));
 }
+
+#[test]
+fn pagination_range_handles_the_largest_page_numbers() {
+    let pages = rediv_ui::pagination_range(u32::MAX, u32::MAX, 2);
+    assert_eq!(pages.last(), Some(&rediv_ui::PageItem::Page(u32::MAX)));
+}
